@@ -74,40 +74,19 @@ static IEcoUnknownVTbl inner_vtable = {
     inner_query, inner_addref, inner_release
 };
 
-int16_t eco_check_creation(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result, int aggregatable)
-{
-    if (result == 0) {
-        return ERR_ECO_POINTER;
-    }
-    *result = 0;
-    if (system == 0 || iid == 0) {
-        return ERR_ECO_POINTER;
-    }
-    if (outer != 0 && (!aggregatable ||
-        !IsEqualUGUID(iid, &IID_IEcoUnknown))) {
-        return ERR_ECO_NOAGGREGATION;
-    }
-    return ERR_ECO_SUCCESS;
-}
-
 int16_t eco_object_allocate(IEcoUnknown* system, IEcoUnknown* outer,
     uint32_t size, EcoQueryViews query, EcoDispose dispose,
-    EcoObject** result, IEcoInterfaceBus1** bus_result)
+    EcoObject** result)
 {
     IEcoSystem1* runtime = 0;
     IEcoInterfaceBus1* bus = 0;
     IEcoInterfaceBus1MemExt* extension = 0;
     IEcoMemoryAllocator1* memory = 0;
-    const UGUID* selected;
-    UGUID manager = CID_EcoMemoryManager1;
+    const UGUID* manager = &CID_EcoMemoryManager1;
     EcoObject* object;
     int16_t status;
 
     *result = 0;
-    if (bus_result != 0) {
-        *bus_result = 0;
-    }
     status = system->pVTbl->QueryInterface(system, &GID_IEcoSystem,
         (void**)&runtime);
     if (status != ERR_ECO_SUCCESS || runtime == 0) {
@@ -123,22 +102,17 @@ int16_t eco_object_allocate(IEcoUnknown* system, IEcoUnknown* outer,
     status = bus->pVTbl->QueryInterface(bus, &IID_IEcoInterfaceBus1MemExt,
         (void**)&extension);
     if (status == ERR_ECO_SUCCESS && extension != 0) {
-        selected = extension->pVTbl->get_Manager(extension);
-        if (selected == 0) {
+        manager = extension->pVTbl->get_Manager(extension);
+        if (manager == 0) {
             status = ERR_ECO_GET_MEMORY_ALLOCATOR;
             goto cleanup;
         }
-        manager = *selected;
     }
     else if (status != ERR_ECO_NOINTERFACE) {
         status = ERR_ECO_GET_MEMORY_ALLOCATOR;
         goto cleanup;
     }
-    if (extension != 0) {
-        extension->pVTbl->Release(extension);
-        extension = 0;
-    }
-    status = bus->pVTbl->QueryComponent(bus, &manager, 0,
+    status = bus->pVTbl->QueryComponent(bus, manager, 0,
         &IID_IEcoMemoryAllocator1, (void**)&memory);
     if (status != ERR_ECO_SUCCESS || memory == 0) {
         status = ERR_ECO_GET_MEMORY_ALLOCATOR;
@@ -152,6 +126,7 @@ int16_t eco_object_allocate(IEcoUnknown* system, IEcoUnknown* outer,
     object->inner.pVTbl = &inner_vtable;
     object->controller = outer != 0 ? outer : &object->inner;
     object->references = 1;
+    object->initialized = 0;
     object->destroying = 0;
     object->system = runtime;
     object->memory = memory;
@@ -160,10 +135,6 @@ int16_t eco_object_allocate(IEcoUnknown* system, IEcoUnknown* outer,
     runtime = 0;
     memory = 0;
     *result = object;
-    if (bus_result != 0) {
-        *bus_result = bus;
-        bus = 0;
-    }
     status = ERR_ECO_SUCCESS;
 
 cleanup:
@@ -180,20 +151,6 @@ cleanup:
         runtime->pVTbl->Release(runtime);
     }
     return status;
-}
-
-int16_t eco_object_finish(EcoObject* object, const UGUID* iid, void** result)
-{
-    int16_t status;
-
-    status = inner_query(&object->inner, iid, result);
-    inner_release(&object->inner);
-    return status;
-}
-
-void eco_object_discard(EcoObject* object)
-{
-    inner_release(&object->inner);
 }
 
 int16_t eco_public_query(EcoObject* object, const UGUID* iid, void** result)

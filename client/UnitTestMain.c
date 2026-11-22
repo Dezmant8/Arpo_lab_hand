@@ -13,6 +13,8 @@ static int check_component(IEcoUnknown* lab)
     correct = test_sort(sort);
 #if ARPO_LAB == 2
     correct = correct && test_x(sort) && test_y(sort) && test_identity(lab, sort);
+#elif ARPO_LAB == 3
+    correct = correct && test_events(sort);
 #endif
     sort->pVTbl->Release(sort);
     return correct;

@@ -1,11 +1,17 @@
 #include "EcoObject.h"
 #include "SortState.h"
 #include "LabConstructors.h"
+#ifdef ARPO_SORT_EVENTS
+#include "SortEvents.h"
+#endif
 
 typedef struct CEcoLab1 {
     EcoObject object;
     IEcoSortAndSearch sort;
     SortState state;
+#ifdef ARPO_SORT_EVENTS
+    SortEvents events;
+#endif
 } CEcoLab1;
 
 static int16_t ECOCALLMETHOD sort_query(IEcoSortAndSearch* me,
@@ -35,8 +41,11 @@ static void ECOCALLMETHOD sort_run(IEcoSortAndSearch* me, void* base,
         return;
     }
     self = ECO_OWNER(me, CEcoLab1, sort);
-    sort_state_run(&self->state, self->object.memory,
-        base, count, width, compare);
+#ifdef ARPO_SORT_EVENTS
+    sort_events_run(&self->events, me, &self->state, base, count, width, compare);
+#else
+    sort_state_run(&self->state, self->object.memory, base, count, width, compare);
+#endif
 }
 
 static int16_t ECOCALLMETHOD sort_set_executor(IEcoSortAndSearch* me,
@@ -48,6 +57,11 @@ static int16_t ECOCALLMETHOD sort_set_executor(IEcoSortAndSearch* me,
         return ERR_ECO_POINTER;
     }
     self = ECO_OWNER(me, CEcoLab1, sort);
+#ifdef ARPO_SORT_EVENTS
+    if (self->events.sorting) {
+        return ERR_ECO_FAIL;
+    }
+#endif
     return sort_state_set_executor(&self->state, lanes, execute, context);
 }
 
@@ -75,32 +89,50 @@ static int16_t query_views(EcoObject* object, const UGUID* iid, void** result)
     if (IsEqualUGUID(iid, &IID_IEcoSortAndSearch)) {
         return eco_return_view(object, &self->sort, result);
     }
+#ifdef ARPO_SORT_EVENTS
+    if (IsEqualUGUID(iid, &IID_IEcoConnectionPointContainer)) {
+        return eco_return_view(object, &self->events.container, result);
+    }
+#endif
     return ERR_ECO_NOINTERFACE;
 }
 
 static void dispose(EcoObject* object)
 {
+#ifdef ARPO_SORT_EVENTS
+    CEcoLab1* self = (CEcoLab1*)object;
+
+    sort_events_dispose(&self->events);
+#else
     (void)object;
+#endif
 }
 
-int16_t lab1_create(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result)
+int16_t lab_allocate(IEcoUnknown* system, IEcoUnknown* outer, EcoObject** result)
 {
-    EcoObject* object;
     CEcoLab1* self;
     int16_t status;
 
-    status = eco_check_creation(system, outer, iid, result, 0);
+    if (outer != 0) {
+        return ERR_ECO_NOAGGREGATION;
+    }
+    status = eco_object_allocate(system, outer, sizeof(CEcoLab1),
+        query_views, dispose, result);
     if (status != ERR_ECO_SUCCESS) {
         return status;
     }
-    status = eco_object_allocate(system, 0, sizeof(CEcoLab1),
-        query_views, dispose, &object, 0);
-    if (status != ERR_ECO_SUCCESS) {
-        return status;
-    }
-    self = (CEcoLab1*)object;
+    self = (CEcoLab1*)*result;
     self->sort.pVTbl = &sort_vtable;
+#ifdef ARPO_SORT_EVENTS
+    sort_events_init(&self->events, &self->object);
+#endif
+    return ERR_ECO_SUCCESS;
+}
+
+int16_t lab_initialize(EcoObject* object)
+{
+    CEcoLab1* self = (CEcoLab1*)object;
+
     sort_state_initialize(&self->state);
-    return eco_object_finish(object, iid, result);
+    return ERR_ECO_SUCCESS;
 }

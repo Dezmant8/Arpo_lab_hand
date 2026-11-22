@@ -8,6 +8,8 @@ int test_sort(IEcoSortAndSearch* sort);
 int test_x(IEcoSortAndSearch* sort);
 int test_y(IEcoSortAndSearch* sort);
 int test_identity(IEcoUnknown* lab, IEcoSortAndSearch* sort);
+#elif ARPO_LAB == 3
+int test_events(IEcoSortAndSearch* sort);
 #endif
 
 #endif

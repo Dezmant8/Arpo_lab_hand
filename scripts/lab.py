@@ -113,8 +113,6 @@ def lesson_directory(education, letter):
 
 
 def build_calculators(education, flags, output):
-    if not lesson_directory(education, "A").is_dir():
-        raise RuntimeError("Supply --education PATH to the Eco.Education checkout (see README).")
     headers = ["-I" + str(lesson_directory(education, name) / "SharedFiles") for name in "AB"]
     result = {}
     for letter in "ABCDE":
@@ -131,15 +129,19 @@ def build_calculators(education, flags, output):
 
 def build_server(lab, server, flags, output):
     common = ROOT / "common/src"
+    component = 1 if lab == 3 else lab
     sources = [common / "EcoFactory.c", common / "EcoObject.c",
-               ROOT / f"lab{lab}/SourceFiles/CEcoLab{server}.c"]
+               ROOT / f"lab{component}/SourceFiles/CEcoLab{server}.c"]
+    if lab == 3:
+        sources += [ROOT / "lab3/SortEvents.c", ROOT / "lab3/SortEnumerators.c"]
+        flags = [*flags, "-DARPO_SORT_EVENTS", "-Ilab3"]
     if server == 1:
         sources.append(common / "BitonicSort.c")
         if lab == 2:
             sources.append(ROOT / "lab2/SourceFiles/Composition.c")
     target = output / (MODULE[f"Lab{server}"] + ".dylib")
     run(["clang", *flags, "-DECO_DLL", "-DARPO_SERVER=" + str(server),
-         "-ffreestanding", "-fno-builtin", "-dynamiclib", "-install_name",
+         "-ffreestanding", "-fno-builtin", "-dynamiclib", "-Wl,-exported_symbol,_GetIEcoComponentFactoryPtr", "-install_name",
          "@rpath/" + target.name, *sources, "-o", target])
     symbols = subprocess.check_output(["nm", "-u", target], text=True)
     imported = {line.split()[-1].lstrip("_") for line in symbols.splitlines() if line.split()}
@@ -167,21 +169,35 @@ def build(lab, args, framework):
              "-Wno-unused-const-variable", "-O2", "-Iinclude", "-Icommon/include", "-Iclient"]
     if args.command == "test" and not args.no_sanitize:
         flags += ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
+    if lab == 2:
+        education = args.education.resolve()
+        for letter in "CABDE":
+            shared = lesson_directory(education, letter) / "SharedFiles"
+            if not shared.is_dir():
+                raise RuntimeError(f"Missing {shared}. Supply --education PATH (see README).")
+            flags += ["-isystem", str(shared)]
     modules = {"Lab1": build_server(lab, 1, flags, output)}
     if lab == 2:
         modules["Lab2"] = build_server(lab, 2, flags, output)
-        modules.update(build_calculators(args.education.resolve(), sdk_flags, output))
+        modules.update(build_calculators(education, sdk_flags, output))
     sources = [ROOT / "client/ClientRuntime.c"]
-    if args.command == "benchmark" or (args.command == "demo" and lab == 1):
+    if lab == 3 and args.command == "demo":
+        sources += [ROOT / "lab3/Demo.c", ROOT / "lab3/TraceSink.c",
+                    ROOT / "client/ParallelExecutor.c"]
+    elif args.command == "benchmark" or (args.command == "demo" and lab == 1):
         source = "client/Benchmark.c" if args.command == "benchmark" else "lab1/Demo.c"
         sources += [ROOT / source, ROOT / "client/ParallelExecutor.c"]
     else:
         sources += [ROOT / "client/UnitTestMain.c", ROOT / "lab1/UnitTest.c"]
         if lab == 2:
             sources.append(ROOT / "lab2/UnitTest.c")
+        elif lab == 3:
+            sources += [ROOT / "lab3/UnitTest.c", ROOT / "lab3/TraceSink.c"]
     client = output / "client"
     runtime = next(framework.glob("Eco.System1/BuildFiles/Mac/arm64/DynamicRelease/*.a"))
-    run(["clang", *flags, "-DARPO_LAB=" + str(lab), f"-DTEST_CLASS=CID_EcoLab{lab}", *sources, runtime, "-o", client])
+    component = 1 if lab == 3 else lab
+    run(["clang", *flags, f"-DARPO_LAB={lab}", f"-DTEST_CLASS=CID_EcoLab{component}",
+         *sources, runtime, "-o", client])
     if args.command == "build":
         print("Built", output)
         return
@@ -231,7 +247,7 @@ def build(lab, args, framework):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["setup", "build", "demo", "test", "benchmark"])
-    parser.add_argument("--lab", choices=["1", "2", "all"], default="all")
+    parser.add_argument("--lab", choices=["1", "2", "3", "all"], default="all")
     parser.add_argument("--framework", type=Path)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--no-sanitize", action="store_true")
@@ -245,7 +261,7 @@ def main():
             return
         framework = sdk_location(args.framework)
         check_sdk(framework)
-        for lab in [1, 2] if args.lab == "all" else [int(args.lab)]:
+        for lab in [1, 2, 3] if args.lab == "all" else [int(args.lab)]:
             build(lab, args, framework)
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, str(error) + "\n")

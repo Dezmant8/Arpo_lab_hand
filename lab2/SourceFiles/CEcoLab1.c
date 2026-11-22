@@ -192,27 +192,37 @@ static void dispose(EcoObject* object)
     lab1_parts_close(&self->parts);
 }
 
-int16_t lab1_create(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result)
+int16_t lab_allocate(IEcoUnknown* system, IEcoUnknown* outer, EcoObject** result)
 {
-    EcoObject* object;
     CEcoLab1* self;
-    IEcoInterfaceBus1* bus;
     int16_t status;
 
-    status = eco_check_creation(system, outer, iid, result, 1);
-    if (status != ERR_ECO_SUCCESS) {
-        return status;
-    }
     status = eco_object_allocate(system, outer, sizeof(CEcoLab1),
-        query_views, dispose, &object, &bus);
+        query_views, dispose, result);
     if (status != ERR_ECO_SUCCESS) {
         return status;
     }
-    self = (CEcoLab1*)object;
+    self = (CEcoLab1*)*result;
     self->sort.pVTbl = &sort_vtable;
     self->calc_x.pVTbl = &x_vtable;
     self->calc_y.pVTbl = &y_vtable;
+    self->parts.included_x = 0;
+    self->parts.included_y = 0;
+    self->parts.inner_b = 0;
+    return ERR_ECO_SUCCESS;
+}
+
+int16_t lab_initialize(EcoObject* object)
+{
+    CEcoLab1* self = (CEcoLab1*)object;
+    IEcoInterfaceBus1* bus = 0;
+    int16_t status;
+
+    status = object->system->pVTbl->QueryInterface(object->system,
+        &IID_IEcoInterfaceBus1, (void**)&bus);
+    if (status != ERR_ECO_SUCCESS || bus == 0) {
+        return ERR_ECO_NOBUS;
+    }
     sort_state_initialize(&self->state);
     status = lab1_parts_open(&self->parts, bus, object->controller);
     bus->pVTbl->Release(bus);
@@ -220,9 +230,5 @@ int16_t lab1_create(IEcoUnknown* system, IEcoUnknown* outer,
         (self->parts.included_x == 0 && self->parts.inner_b == 0))) {
         status = ERR_ECO_FAIL;
     }
-    if (status != ERR_ECO_SUCCESS) {
-        eco_object_discard(object);
-        return status;
-    }
-    return eco_object_finish(object, iid, result);
+    return status;
 }

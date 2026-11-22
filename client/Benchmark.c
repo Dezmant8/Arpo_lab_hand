@@ -115,7 +115,7 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* system)
         return status;
     }
     status = runtime.bus->pVTbl->QueryComponent(runtime.bus,
-#if ARPO_LAB == 1
+#if ARPO_LAB == 1 || ARPO_LAB == 3
         &CID_EcoLab1,
 #else
         &CID_EcoLab2,

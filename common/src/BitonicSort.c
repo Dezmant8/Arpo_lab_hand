@@ -1,6 +1,11 @@
 #include "SortState.h"
 
+#ifdef ARPO_SORT_EVENTS
+#include "IEcoLab1Events.h"
+#define PADDING_INDEX ECO_SORT_PADDING_INDEX
+#else
 #define PADDING_INDEX ((uint32_t)0xFFFFFFFFUL)
+#endif
 #define ALLOCATOR_LIMIT ((size_t)0xFFFFFFFFUL)
 
 typedef struct BitonicStage {
@@ -100,6 +105,12 @@ static int16_t run_network(BitonicStage* stage, const SortState* state,
             }
             ++statistics->stages;
             statistics->network_pairs += stage->padded_count / 2;
+#ifdef ARPO_SORT_EVENTS
+            if (state->observe_stage != 0) {
+                state->observe_stage(state->observer_context, stage->span,
+                    stage->stride, stage->order, stage->padded_count);
+            }
+#endif
         }
     }
     return ERR_ECO_SUCCESS;
@@ -175,6 +186,10 @@ void sort_state_initialize(SortState* state)
     state->execute = 0;
     state->executor_context = 0;
     state->last_status = ERR_ECO_SUCCESS;
+#ifdef ARPO_SORT_EVENTS
+    state->observe_stage = 0;
+    state->observer_context = 0;
+#endif
     clear_statistics(&state->statistics);
 }
 
@@ -194,8 +209,13 @@ int16_t sort_state_set_executor(SortState* state, uint32_t lanes,
 void sort_state_run(SortState* state, IEcoMemoryAllocator1* memory,
     void* base, size_t count, size_t width, EcoCompare compare)
 {
-    state->last_status = bitonic_sort(state, memory, base, count, width,
-        compare, &state->statistics);
+    EcoSortStats statistics;
+    int16_t status;
+
+    status = bitonic_sort(state, memory, base, count, width, compare,
+        &statistics);
+    state->statistics = statistics;
+    state->last_status = status;
 }
 
 int16_t sort_state_status(const SortState* state, EcoSortStats* statistics)

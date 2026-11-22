@@ -1,5 +1,8 @@
 #include "Lab1Composition.h"
-#include "CalculatorIds.h"
+#include "IdEcoCalculatorA.h"
+#include "IdEcoCalculatorB.h"
+#include "IdEcoCalculatorD.h"
+#include "IdEcoCalculatorE.h"
 #include "ErrEcoCodes.h"
 
 int16_t lab1_parts_open(Lab1Parts* parts, IEcoInterfaceBus1* bus,
@@ -7,9 +10,6 @@ int16_t lab1_parts_open(Lab1Parts* parts, IEcoInterfaceBus1* bus,
 {
     int16_t status;
 
-    parts->inner_b = 0;
-    parts->included_x = 0;
-    parts->included_y = 0;
     status = bus->pVTbl->QueryComponent(bus, &CID_EcoCalculatorB, controller,
         &IID_IEcoUnknown, (void**)&parts->inner_b);
     if (status == ERR_ECO_COMPONENT_NOTFOUND) {

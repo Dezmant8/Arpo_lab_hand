@@ -1,10 +1,9 @@
 #ifndef ARPO_LAB_CONSTRUCTORS_H
 #define ARPO_LAB_CONSTRUCTORS_H
 
-#include "IEcoBase1.h"
+#include "EcoObject.h"
 
-int16_t lab1_create(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result);
-int16_t lab2_create(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result);
+int16_t lab_allocate(IEcoUnknown* system, IEcoUnknown* outer, EcoObject** result);
+int16_t lab_initialize(EcoObject* object);
+
 #endif

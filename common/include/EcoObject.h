@@ -19,6 +19,7 @@ struct EcoObject {
     IEcoUnknown inner;
     IEcoUnknown* controller;
     uint32_t references;
+    int initialized;
     int destroying;
     IEcoSystem1* system;
     IEcoMemoryAllocator1* memory;
@@ -26,13 +27,9 @@ struct EcoObject {
     EcoDispose dispose;
 };
 
-int16_t eco_check_creation(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result, int aggregatable);
 int16_t eco_object_allocate(IEcoUnknown* system, IEcoUnknown* outer,
     uint32_t size, EcoQueryViews query, EcoDispose dispose,
-    EcoObject** result, IEcoInterfaceBus1** bus);
-int16_t eco_object_finish(EcoObject* object, const UGUID* iid, void** result);
-void eco_object_discard(EcoObject* object);
+    EcoObject** result);
 int16_t eco_public_query(EcoObject* object, const UGUID* iid, void** result);
 uint32_t eco_public_addref(EcoObject* object);
 uint32_t eco_public_release(EcoObject* object);

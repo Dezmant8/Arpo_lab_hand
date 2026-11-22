@@ -4,7 +4,7 @@
 #include "IEcoSortAndSearch.h"
 #include "IEcoCalculatorX.h"
 #include "IEcoCalculatorY.h"
-#include "CalculatorIds.h"
+#include "IdEcoCalculatorE.h"
 
 typedef struct CEcoLab2 {
     EcoObject object;
@@ -152,6 +152,7 @@ static int16_t query_views(EcoObject* object, const UGUID* iid, void** result)
     }
     if (IsEqualUGUID(iid, &IID_IEcoSortAndSearch) ||
         IsEqualUGUID(iid, &IID_IEcoCalculatorX) || IsEqualUGUID(iid, &IID_IEcoCalculatorY)) {
+        if (self->inner_lab1 == 0) return ERR_ECO_NOINTERFACE;
         return self->inner_lab1->pVTbl->QueryInterface(self->inner_lab1, iid, result);
     }
     return ERR_ECO_NOINTERFACE;
@@ -178,30 +179,40 @@ static void dispose(EcoObject* object)
     }
 }
 
-int16_t lab2_create(IEcoUnknown* system, IEcoUnknown* outer,
-    const UGUID* iid, void** result)
+int16_t lab_allocate(IEcoUnknown* system, IEcoUnknown* outer, EcoObject** result)
 {
-    EcoObject* object;
     CEcoLab2* self;
-    IEcoInterfaceBus1* bus;
     int16_t status;
 
-    status = eco_check_creation(system, outer, iid, result, 0);
+    if (outer != 0) {
+        return ERR_ECO_NOAGGREGATION;
+    }
+    status = eco_object_allocate(system, outer, sizeof(CEcoLab2),
+        query_views, dispose, result);
     if (status != ERR_ECO_SUCCESS) {
         return status;
     }
-    status = eco_object_allocate(system, 0, sizeof(CEcoLab2),
-        query_views, dispose, &object, &bus);
-    if (status != ERR_ECO_SUCCESS) {
-        return status;
-    }
-    self = (CEcoLab2*)object;
+    self = (CEcoLab2*)*result;
     self->lab2.pVTbl = &lab2_vtable;
     self->calc_x.pVTbl = &x_vtable;
     self->calc_y.pVTbl = &y_vtable;
     self->inner_lab1 = 0;
     self->included_x = 0;
     self->included_y = 0;
+    return ERR_ECO_SUCCESS;
+}
+
+int16_t lab_initialize(EcoObject* object)
+{
+    CEcoLab2* self = (CEcoLab2*)object;
+    IEcoInterfaceBus1* bus = 0;
+    int16_t status;
+
+    status = object->system->pVTbl->QueryInterface(object->system,
+        &IID_IEcoInterfaceBus1, (void**)&bus);
+    if (status != ERR_ECO_SUCCESS || bus == 0) {
+        return ERR_ECO_NOBUS;
+    }
     status = bus->pVTbl->QueryComponent(bus, &CID_EcoLab1,
         object->controller, &IID_IEcoUnknown, (void**)&self->inner_lab1);
     if (status != ERR_ECO_SUCCESS || self->inner_lab1 == 0) {
@@ -220,10 +231,9 @@ int16_t lab2_create(IEcoUnknown* system, IEcoUnknown* outer,
         goto failed;
     }
     bus->pVTbl->Release(bus);
-    return eco_object_finish(object, iid, result);
+    return ERR_ECO_SUCCESS;
 
 failed:
     bus->pVTbl->Release(bus);
-    eco_object_discard(object);
     return status != ERR_ECO_SUCCESS ? status : ERR_ECO_FAIL;
 }
