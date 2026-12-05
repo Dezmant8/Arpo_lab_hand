@@ -1,0 +1,6 @@
+*.o
+kernel.elf
+kernel.map
+kernel8.img
+qemu.log
+BuildFiles/
