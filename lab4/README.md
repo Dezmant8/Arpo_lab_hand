@@ -4,26 +4,29 @@
 
 [Отчёт в Word](report.docx) · [Сборка компонента для Eco OS AArch64](../artifacts/ecoos-arm64/lab4/libABEAF60061DB4BD99069992F52B8C41D.a)
 
-## Сборка и запуск на macOS Apple Silicon
+## Сборка и запуск
 
-Нужны make, Python 3, системный компилятор C для теста регистров и QEMU с командой `qemu-system-aarch64`. В таблице приведены пути от корня репозитория. Содержимое каждого архива преподавателя распаковывается непосредственно в указанную папку.
+Целевая плата для всех сборок — Raspberry Pi 3B (Eco OS, AArch64). Нужны GNU Make и кросс-компилятор преподавателя для той ОС, на которой запускается сборка. Содержимое `Eco.Lab4_20261202.zip` распакуйте в `.eco/lab4/Template/`, а `Eco.Framework_20261201.zip` — в `.eco/lab4/Eco.Framework/`. В таблице приведены имена каталогов компилятора, которые используют декабрьские Makefile. Внутри каждого каталога должен находиться `bin`. [Поставка преподавателя](https://1drv.ms/f/c/1fbab0790ec5f450/ElD0xQ55sLoggB8pTAAAAAABDFPTxRzN5_Nk3Q7fsAlX1A?e=7MQgOy)
 
-| Архив | Куда распаковать |
+| Где запускается Make | Каталог внутри `ECO_TOOLCHAIN` |
 |---|---|
-| `Eco.Lab4_20261202.zip` | `.eco/lab4/Template/` |
-| `Eco.Framework_20261201.zip` | `.eco/lab4/Eco.Framework/` |
-| `eco-aarch64-none-elf-gcc-13.2.0-macos-arm64.zip` | `.eco/lab4/eco-aarch64-none-elf-gcc-13.2.0-macos-arm64/` |
+| Windows x86_64, командная строка cmd | `eco-aarch64-none-elf-gcc-13.2.0-windows-x86_64` |
+| Linux или WSL, x86_64 | `eco-aarch64-none-elf-gcc-13.2.0-linux-x86_64` |
+| macOS, Intel | `eco-aarch64-none-elf-gcc-13.2.0-macos-x86_64` |
+| macOS, Apple Silicon | `eco-aarch64-none-elf-gcc-13.2.0-macos-arm64` |
 
-Для другого расположения можно задать абсолютные пути в переменных `ECO_LAB4_TEMPLATE`, `ECO_FRAMEWORK` и `ECO_TOOLCHAIN`. Последняя указывает на каталог, внутри которого лежит папка `eco-aarch64-none-elf-gcc-13.2.0-macos-arm64`. Makefile преподавателя использует в названии каталога сборки `aarch64_gcc_13_2_1`, а фактическая версия компилятора в поставке — 13.2.0. [Папка с поставкой](https://1drv.ms/f/c/1fbab0790ec5f450/ElD0xQ55sLoggB8pTAAAAAABDFPTxRzN5_Nk3Q7fsAlX1A?e=7MQgOy)
+По умолчанию `ECO_TOOLCHAIN` указывает на `.eco/lab4` от корня репозитория. При другой раскладке задайте абсолютные пути в `ECO_TOOLCHAIN` (родитель каталога из таблицы), `ECO_FRAMEWORK` и `ECO_LAB4_TEMPLATE`. Используйте пути без пробелов, поскольку Makefile поставки передают их компилятору без кавычек. Название каталога проекта `aarch64_gcc_13_2_1` сохранено из шаблона, версия компилятора в декабрьской поставке — 13.2.0.
 
-Из корня репозитория:
+В корне репозитория выполните:
 
 ```sh
-make -C lab4 test
+make -C lab4
 make -C lab4 run
 ```
 
-Первая команда собирает компонент и образ, проверяет логику регистров и запускает эмулятор без окна. Вторая использует `run.sh` из шаблона преподавателя с `-M raspi3b -serial stdio` и окном Cocoa. После строки `UART ready` вводите текст в запустившем QEMU терминале. Гость возвращает введённые байты, а окно QEMU показывает состояние видеобуфера. Для сборки без запуска используйте `make -C lab4`. Образ появится в `lab4/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/kernel8.img`.
+Первая команда собирает статический компонент, затем образ `lab4/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/kernel8.img` через цель `Pi3-64`. Для второй команды нужен `qemu-system-aarch64` в PATH (в Windows — `qemu-system-aarch64.exe`). Make выбирает [run.bat](MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/run.bat) для Windows и [run.sh](MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/run.sh) для macOS и Linux. В обоих скриптах используется `-M raspi3b -serial stdio`. В macOS скрипт выбирает Cocoa, в Linux — доступный графический интерфейс QEMU. После строки `UART ready` вводите текст в запустившем QEMU терминале. Гость возвращает введённые байты, а окно QEMU показывает видеобуфер.
+
+Для автоматических проверок выполните `make -C lab4 test`. Дополнительно нужны системный компилятор C (по умолчанию `cc`, в Windows — `gcc` для Windows) и Python 3 (`python3`, в Windows — `python`). Их команды можно задать переменными `HOST_CC` и `PYTHON`. Проверки запускают эмулятор без окна. Полная сборка и тесты выполнены на macOS Apple Silicon.
 
 ## Исходники и проверки
 
@@ -39,4 +42,4 @@ make -C lab4 run
 
 В проверенном запуске QEMU 11.1.4 прошли 19 проверок регистров и четыре сценария эха. Гость вернул 519 байт, включая нулевой байт и два прохода по всем 256 значениям. Регистры делителя при частоте 3 МГц содержали 1 и 40. Результаты относятся к эмулятору Raspberry Pi 3B.
 
-Основой послужили фабрика из Eco.Mutex1Lab, статический экземпляр по образцу Eco.MemoryManager1Lab и проект MySimpleEcoOS. Загрузочный файл `entry.S`, сценарий компоновки `startup.ld` и скрипт `run.sh` берутся из архива преподавателя при сборке и запуске. Для сравнения с четвёртой работой по теме № 16 рассматривалась её функция диагностической передачи `UartPut`. В этой работе у UART собственный интерфейс, настройка скорости, обработка ошибок и тесты приёма и передачи. [Фрагмент примера Zzzpize](https://github.com/Zzzpize/EcoLab1/blob/c2169cdebae86b37430004f0936c9373688738cb/MySimpleEcoOS/SourceFiles/MySimpleEcoOS.c#L49-L53)
+Основой послужили фабрика из Eco.Mutex1Lab, статический экземпляр по образцу Eco.MemoryManager1Lab и проект MySimpleEcoOS. Загрузочный файл `entry.S` и сценарий компоновки `startup.ld` берутся при сборке прямо из архива, распакованного в `ECO_LAB4_TEMPLATE`. Makefile основаны на декабрьском шаблоне. Скрипты запуска адаптированы из его `run.sh` и `run.bat` с учётом примера Zzzpize для Raspberry Pi 3B. Для сравнения с четвёртой работой по теме № 16 рассматривалась её функция диагностической передачи `UartPut`. В этой работе у UART собственный интерфейс, настройка скорости, обработка ошибок и тесты приёма и передачи. [Фрагмент примера Zzzpize](https://github.com/Zzzpize/EcoLab1/blob/c2169cdebae86b37430004f0936c9373688738cb/MySimpleEcoOS/SourceFiles/MySimpleEcoOS.c#L49-L53)

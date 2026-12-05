@@ -12,7 +12,6 @@
 #include "UartCases.h"
 
 extern char_t __heap_start__;
-#define UART_CLOCK_ID 2u
 
 static int16_t StartHeap(IEcoInterfaceBus1* bus, IEcoMemoryManager1** heap) {
     IEcoInterfaceBus1MemExt* extension = 0;
@@ -52,9 +51,9 @@ static int16_t GetClock(IEcoInterfaceBus1* bus, uint32_t* hz) {
         &IID_IEcoIPCCMailbox1, (void**)&mailbox);
     if (result != 0 || mailbox == 0) return ERR_ECO_FAIL;
     result = mailbox->pVTbl->ProcessingByArgs(mailbox, ECO_MB_CHANNEL_PROPERTY_ARM,
-        reply, 5, ECO_MB_CHANNEL_PROPERTY_GET_CLOCK_RATE, 8u, 4u, UART_CLOCK_ID, 0u);
+        reply, 5, ECO_MB_CHANNEL_PROPERTY_GET_CLOCK_RATE, 8u, 4u, CLK_UART_ID, 0u);
     mailbox->pVTbl->Release(mailbox);
-    if (result != 0 || reply[2] != 0x80000008u || reply[3] != UART_CLOCK_ID || reply[4] == 0) {
+    if (result != 0 || reply[2] != 0x80000008u || reply[3] != CLK_UART_ID || reply[4] == 0) {
         return ERR_ECO_FAIL;
     }
     *hz = reply[4];

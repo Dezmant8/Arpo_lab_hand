@@ -1,6 +1,6 @@
 #include "Pl011.h"
 
-/* Register offsets from BCM2835 ARM Peripherals, section 13.4. */
+/* Register offsets from BCM2837 ARM Peripherals, section 13.4. */
 enum {
     DATA = 0x00 / 4,
     ERROR_CLEAR = 0x04 / 4,

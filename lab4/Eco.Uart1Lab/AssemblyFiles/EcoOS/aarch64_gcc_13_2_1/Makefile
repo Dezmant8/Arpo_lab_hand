@@ -67,7 +67,10 @@ endif
 INC = \
 -I ..$(SLASH)..$(SLASH)..$(SLASH)HeaderFiles \
 -I ..$(SLASH)..$(SLASH)..$(SLASH)SharedFiles \
--I $(ECO_FRAMEWORK)$(SLASH)Eco.Core1$(SLASH)SharedFiles
+-I $(ECO_FRAMEWORK)$(SLASH)Eco.Core1$(SLASH)SharedFiles \
+-I $(ECO_FRAMEWORK)$(SLASH)Eco.InterfaceBus1$(SLASH)SharedFiles \
+-I $(ECO_FRAMEWORK)$(SLASH)Eco.MemoryManager1$(SLASH)SharedFiles \
+-I $(ECO_FRAMEWORK)$(SLASH)Eco.FileSystemManagement1$(SLASH)SharedFiles
 
 
 # source files.
@@ -83,7 +86,7 @@ OUT_DIR = ..$(SLASH)..$(SLASH)..$(SLASH)BuildFiles$(SLASH)EcoOS$(SLASH)$(ARCH_TA
 
 
 # C++ compiler flags (-g -O2 -Wall)
-CCFLAGS = $(CCFLAGS_TARGET) -std=c89 -Wall -Wextra -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53 -mstrict-align -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -mno-outline-atomics -DECO_OS -DECO_BCM283X -DECO_AARCH64 -DUGUID_UTILITY
+CCFLAGS = $(CCFLAGS_TARGET) -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53 -mstrict-align -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -mno-outline-atomics -DECO_OS -DECO_BCM283X -DECO_AARCH64 -DUGUID_UTILITY
 
 # compiler
 GNU = $(TOOLCHAIN)
@@ -96,27 +99,27 @@ else
 CMD_TARGET=$(GNU)$(CC) -o
 endif
 
+# library paths
+LIBS = -lc -lm -lgcc
+
 # compile flags
 LDFLAGS = $(LDFLAGS_TARGET)
 
 .SUFFIXES: .c
 
-HEADERS = $(wildcard ../../../HeaderFiles/*.h ../../../SharedFiles/*.h)
-
-all: $(OUT_DIR)$(SLASH)$(OUT)
-
-$(OBJ): $(HEADERS) Makefile
+all: $(OUT)
 
 .c.o:
 	$(GNU)$(CC) $(INC) $(CCFLAGS) -c $< -o $@
 
-$(OUT_DIR)$(SLASH)$(OUT): $(OBJ)
+$(OUT): $(OBJ)
 ifeq ($(OS), Windows_NT)
 	@if not exist "$(OUT_DIR)" @$(MKDIR) "$(OUT_DIR)"
 else
 	@$(MKDIR) $(OUT_DIR)
 endif
 	$(CMD_TARGET) $(OUT_DIR)$(SLASH)$(OUT) $(OBJ) $(LDFLAGS)
+	$(RM) $(OBJ)
 
 clean:
 	$(RM) $(OBJ) $(OUT_DIR)$(SLASH)$(OUT)

@@ -88,10 +88,10 @@ SRC = \
 ..$(SLASH)..$(SLASH)..$(SLASH)SourceFiles$(SLASH)MySimpleEcoOS.c ../../../../tests/UartCases.c
 
 
-Pi3-64: CFLAGS = $(CCFLAGS_TARGET) -std=c89 -Wall -Wextra -mstrict-align -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53  -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -nostdlib -nostartfiles -DECO_OS -DECO_AARCH64 -DECO_BCM283X -DUGUID_UTILITY $(INC)
+Pi3-64: CFLAGS = $(CCFLAGS_TARGET)  -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53  -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -nostdlib -nostartfiles -DECO_OS -DECO_AARCH64 -DECO_BCM283X -DUGUID_UTILITY $(INC)
 Pi3-64: IMGFILE = kernel8.img
-LINKERFILE = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/startup.ld
-PISTART = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/SourceFiles/entry.S
+Pi3-64: LINKERFILE = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/startup.ld
+Pi3-64: PISTART = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/SourceFiles/entry.S
 
 LDFLAGS = -g -ggdb -nostartfiles -ffreestanding -fno-asynchronous-unwind-tables -fomit-frame-pointer
 
@@ -114,20 +114,55 @@ LIST = kernel.list
 # The name of the map file to generate.
 MAP = kernel.map
 
-UART_LIB = ../../../../Eco.Uart1Lab/BuildFiles/EcoOS/arm64-v8a/StaticRelease/libABEAF60061DB4BD99069992F52B8C41D.a
+# The names of all object files that must be generated. Deduced from the
+# assembly code files in source.
+C_FILES := $(filter-out $(SRC), $(wildcard *.c))
 
-.PHONY: Pi3-64 all clean
-Pi3-64: kernel8.img
+# Rule to make everything.
+Pi3-64: $(LIST)
+
+# Rule to remake everything. Does not include clean.
 all: Pi3-64
 
-kernel8.img: kernel.elf
-	$(GNU)$(OBJCOPY) -O binary $< $@
-	$(GNU)$(NM) -n $< > $(MAP)
+# Rule to make the image & listing files.
+$(LIST) : kernel.elf
+	$(GNU)$(OBJDUMP) -g kernel.elf > $(LIST)
+	$(GNU)$(OBJCOPY) -g kernel.elf -O binary $(IMGFILE)
+	$(GNU)$(NM) -n kernel.elf > $(MAP)
 
-HEADERS = $(wildcard ../../../../Eco.Uart1Lab/SharedFiles/*.h ../../../../tests/*.h)
+OBJDIR := build
+target = ${OBJDIR}/$(patsubst %.c,%.o,$(notdir ${1}))
+obj.c :=
+define obj
+  $(call target,${1}) : ${1} |
+  obj$(suffix ${1}) += $(call target,${1})
+endef
 
-kernel.elf: $(SRC) $(HEADERS) $(PISTART) $(LINKERFILE) $(UART_LIB) Makefile
-	$(GNU)$(CC) $(CFLAGS) $(LDFLAGS) $(LINKERFLAGS) -Wl,-T,"$(LINKERFILE)" -o $@ $(SRC) "$(PISTART)" $(LIBFLAGS)
+define SOURCES
+  $(foreach src,${1},$(eval $(call obj,${src})))
+endef
 
+$(eval $(call SOURCES,${C_FILES}))
+
+main.c : ${obj.c}
+
+ ${obj.c} : % :
+	$(GNU)$(CC) $(CFLAGS) $(ASMFLAGS) $(LDFLAGS) -c $^ -o $@
+# Uncomment this if you want the assembler output of each object file
+#	$(GNU)$(CC) $(CFLAGS) $(LDFLAGS) -S $^ -o $(patsubst %.o,%.s,$(@))
+
+kernel.elf : main.c
+	$(GNU)$(CC) $(CFLAGS) $(LDFLAGS) $(LINKERFLAGS) -Wl,-T,$(LINKERFILE) $(wildcard $(OBJDIR)/*.o)  -o $@ $(SRC) $(PISTART) $(LIBFLAGS)
+
+# Control silent mode  .... we want silent in clean
+.silent:clean
+
+# cleanup temp files
 clean:
-	$(RM) kernel.elf kernel8.img $(MAP)
+	$(RM) $(MAP) $(SWALLOW_OUTPUT)
+	$(RM) kernel.elf $(SWALLOW_OUTPUT)
+	$(RM) $(LIST) $(SWALLOW_OUTPUT)
+	$(RM) kernel8.img $(SWALLOW_OUTPUT)
+	$(RM) $(OBJDIR)$(SLASH)*.o $(SWALLOW_OUTPUT)
+	$(RM) $(OBJDIR)$(SLASH)*.s $(SWALLOW_OUTPUT)
+	echo CLEAN COMPLETED

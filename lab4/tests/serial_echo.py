@@ -1,30 +1,28 @@
 """Verify the guest's serial output through QEMU pipes (no terminal echo)."""
 
 import argparse
-import os
 from pathlib import Path
-import select
 import subprocess
 import sys
-import time
+from threading import Timer
 
 
-def expect(stream, expected, label):
-    deadline = time.monotonic() + 10
-    offset = 0
-    while offset < len(expected):
-        timeout = max(0, deadline - time.monotonic())
-        if not select.select([stream], [], [], timeout)[0]:
-            raise RuntimeError(f"{label}: timeout at byte {offset}")
-        chunk = os.read(stream.fileno(), len(expected) - offset)
-        if not chunk:
-            raise RuntimeError(f"{label}: serial port closed at byte {offset}")
-        for value in chunk:
-            if expected[offset] != value:
-                raise RuntimeError(
-                    f"{label}[{offset}]: expected {expected[offset]:02x}, got {value:02x}"
-                )
-            offset += 1
+def expect(guest, expected, label):
+    # Windows select() accepts sockets only. A timeout also bounds a pipe read.
+    timeout = Timer(10, guest.kill)
+    timeout.start()
+    try:
+        actual = guest.stdout.read(len(expected))
+    finally:
+        timeout.cancel()
+        timeout.join()
+    if len(actual) != len(expected):
+        raise RuntimeError(f"{label}: serial output stopped at byte {len(actual)}")
+    for offset, (wanted, received) in enumerate(zip(expected, actual)):
+        if wanted != received:
+            raise RuntimeError(
+                f"{label}[{offset}]: expected {wanted:02x}, got {received:02x}"
+            )
 
 
 def verify(image):
@@ -34,7 +32,7 @@ def verify(image):
     ]
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as guest:
         try:
-            expect(guest.stdout, b"UART ready\r\n", "startup")
+            expect(guest, b"UART ready\r\n", "startup")
             for label, payload in (
                 ("single byte", b"A"),
                 ("line endings and NUL", b"Eco\r\n\x00"),
@@ -43,7 +41,7 @@ def verify(image):
             ):
                 guest.stdin.write(payload)
                 guest.stdin.flush()
-                expect(guest.stdout, payload, label)
+                expect(guest, payload, label)
                 print(f"PASS {label}: {len(payload)} bytes")
         finally:
             if guest.poll() is None:
