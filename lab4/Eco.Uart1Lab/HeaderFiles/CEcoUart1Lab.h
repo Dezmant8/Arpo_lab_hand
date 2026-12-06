@@ -37,7 +37,7 @@ typedef struct CEcoUart1Lab_52B8C41D {
 } CEcoUart1Lab_52B8C41D, *CEcoUart1Lab_52B8C41DPtr;
 
 /* Инициализация экземпляра */
-int16_t ECOCALLMETHOD initCEcoUart1Lab_52B8C41D(void* me, void* system);
+int16_t ECOCALLMETHOD initCEcoUart1Lab_52B8C41D(void* me, void* pIUnkSystem);
 /* Создание экземпляра */
-int16_t ECOCALLMETHOD createCEcoUart1Lab_52B8C41D(void* system, void* outer, void** result);
+int16_t ECOCALLMETHOD createCEcoUart1Lab_52B8C41D(void* pIUnkSystem, void* pIUnkOuter, void** ppIUart);
 #endif /* __C_ECO_UART_1_LAB_H__ */

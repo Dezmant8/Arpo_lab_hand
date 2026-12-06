@@ -104,44 +104,44 @@ static uint32_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_Release(/* in */ IEcoUart1Pt
     return remaining;
 }
 
-static int16_t ECOCALLMETHOD UartConfigure(IEcoUart1Ptr_t me, uint32_t clockHz, uint32_t baud) {
-    CEcoUart1Lab_52B8C41D* self = (CEcoUart1Lab_52B8C41D*)me;
-    int16_t status;
+static int16_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_Configure(IEcoUart1Ptr_t me, uint32_t clockHz, uint32_t baud) {
+    CEcoUart1Lab_52B8C41D* pCMe = (CEcoUart1Lab_52B8C41D*)me;
+    int16_t result;
 
-    if (self == 0) {
+    if (pCMe == 0) {
         return ERR_ECO_POINTER;
     }
-    status = Pl011Configure(RASPI3_UART0, clockHz, baud);
-    if (status == ERR_ECO_SUCCESS) {
-        self->m_ready = 1;
+    result = Pl011Configure(RASPI3_UART0, clockHz, baud);
+    if (result == ERR_ECO_SUCCESS) {
+        pCMe->m_ready = 1;
     }
-    return status;
+    return result;
 }
 
-static int16_t ECOCALLMETHOD UartTryWrite(IEcoUart1Ptr_t me, uint8_t value) {
-    CEcoUart1Lab_52B8C41D* self = (CEcoUart1Lab_52B8C41D*)me;
-    if (self == 0) {
+static int16_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_TryWrite(IEcoUart1Ptr_t me, uint8_t value) {
+    CEcoUart1Lab_52B8C41D* pCMe = (CEcoUart1Lab_52B8C41D*)me;
+    if (pCMe == 0) {
         return ERR_ECO_POINTER;
     }
-    if (!self->m_ready) {
+    if (!pCMe->m_ready) {
         return ERR_ECO_FAIL;
     }
     return Pl011TryWrite(RASPI3_UART0, value);
 }
 
-static int16_t ECOCALLMETHOD UartTryRead(IEcoUart1Ptr_t me, uint8_t* value) {
-    CEcoUart1Lab_52B8C41D* self = (CEcoUart1Lab_52B8C41D*)me;
-    if (self == 0 || value == 0) {
+static int16_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_TryRead(IEcoUart1Ptr_t me, uint8_t* value) {
+    CEcoUart1Lab_52B8C41D* pCMe = (CEcoUart1Lab_52B8C41D*)me;
+    if (pCMe == 0 || value == 0) {
         return ERR_ECO_POINTER;
     }
-    if (!self->m_ready) {
+    if (!pCMe->m_ready) {
         return ERR_ECO_FAIL;
     }
     return Pl011TryRead(RASPI3_UART0, value);
 }
 
-int16_t ECOCALLMETHOD initCEcoUart1Lab_52B8C41D(void* me, void* system) {
-    if (me == 0 || system == 0) {
+int16_t ECOCALLMETHOD initCEcoUart1Lab_52B8C41D(void* me, void* pIUnkSystem) {
+    if (me == 0 || pIUnkSystem == 0) {
         return ERR_ECO_POINTER;
     }
     return ERR_ECO_SUCCESS;
@@ -152,32 +152,32 @@ IEcoUart1VTbl g_xF4B28F64767E4FD485B89CB738931F64VTbl_52B8C41D = {
     CEcoUart1Lab_52B8C41D_QueryInterface,
     CEcoUart1Lab_52B8C41D_AddRef,
     CEcoUart1Lab_52B8C41D_Release,
-    UartConfigure,
-    UartTryWrite,
-    UartTryRead
+    CEcoUart1Lab_52B8C41D_Configure,
+    CEcoUart1Lab_52B8C41D_TryWrite,
+    CEcoUart1Lab_52B8C41D_TryRead
 };
 
 
 /* BCM2837 has a single UART0. The teaching MemoryManager1Lab uses the
  * same static instance pattern. The factory grants a reference per client. */
-static CEcoUart1Lab_52B8C41D uart0 = {
+static CEcoUart1Lab_52B8C41D g_xCEcoUart1Lab_52B8C41D = {
     &g_xF4B28F64767E4FD485B89CB738931F64VTbl_52B8C41D, 0, 0
 };
 
-int16_t ECOCALLMETHOD createCEcoUart1Lab_52B8C41D(void* system, void* outer, void** result) {
-    IEcoUart1* uart = (IEcoUart1*)&uart0;
+int16_t ECOCALLMETHOD createCEcoUart1Lab_52B8C41D(void* pIUnkSystem, void* pIUnkOuter, void** ppIUart) {
+    IEcoUart1* pIUart = (IEcoUart1*)&g_xCEcoUart1Lab_52B8C41D;
 
-    if (result == 0) {
+    if (ppIUart == 0) {
         return ERR_ECO_POINTER;
     }
-    *result = 0;
-    if (system == 0) {
+    *ppIUart = 0;
+    if (pIUnkSystem == 0) {
         return ERR_ECO_POINTER;
     }
-    if (outer != 0) {
+    if (pIUnkOuter != 0) {
         return ERR_ECO_NOAGGREGATION;
     }
-    uart->pVTbl->AddRef(uart);
-    *result = uart;
+    pIUart->pVTbl->AddRef(pIUart);
+    *ppIUart = pIUart;
     return ERR_ECO_SUCCESS;
 }

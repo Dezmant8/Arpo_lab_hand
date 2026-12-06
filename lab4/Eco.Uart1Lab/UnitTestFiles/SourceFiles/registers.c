@@ -29,22 +29,22 @@ int main(void) {
     Expect(Pl011Configure(registers, 16, 1) == 0 && registers[9] == 1, "minimum divisor");
     Expect(Pl011Configure(registers, 1048560, 1) == 0 &&
         registers[9] == 65535 && registers[10] == 0, "maximum divisor");
-    Expect(Pl011Configure(registers, 1048561, 1) == PL011_INVALID, "divisor above maximum");
-    Expect(Pl011Configure(registers, 1599, 100) == PL011_INVALID, "divisor below minimum");
-    Expect(Pl011Configure(registers, 3000000, 0) == PL011_INVALID, "zero baud");
+    Expect(Pl011Configure(registers, 1048561, 1) == ERR_ECO_INVALIDARG, "divisor above maximum");
+    Expect(Pl011Configure(registers, 1599, 100) == ERR_ECO_INVALIDARG, "divisor below minimum");
+    Expect(Pl011Configure(registers, 3000000, 0) == ERR_ECO_INVALIDARG, "zero baud");
     Expect(registers[9] == 65535 && registers[12] == 0x301, "invalid request preserves configuration");
     registers[0] = 0x8c;
     registers[6] = 0x20;
-    Expect(Pl011TryWrite(registers, 0xff) == PL011_WOULD_BLOCK && registers[0] == 0x8c, "full TX");
+    Expect(Pl011TryWrite(registers, 0xff) == ECO_UART_AGAIN && registers[0] == 0x8c, "full TX");
     registers[6] = 0x10;
-    Expect(Pl011TryRead(registers, &value) == PL011_WOULD_BLOCK && value == 0xa5, "empty RX");
+    Expect(Pl011TryRead(registers, &value) == ECO_UART_AGAIN && value == 0xa5, "empty RX");
     Expect(Pl011TryWrite(registers, 0xff) == 0 && registers[0] == 0xff, "writable TX");
     registers[6] = 0;
     Expect(Pl011TryRead(registers, &value) == 0 && value == 0xff, "read high byte");
     for (errorBit = 8; errorBit <= 11; ++errorBit) {
         registers[0] = (1u << errorBit) | 0x42u;
         registers[1] = 0xf;
-        Expect(Pl011TryRead(registers, &value) == PL011_RECEIVE_ERROR &&
+        Expect(Pl011TryRead(registers, &value) == ERR_ECO_FAIL &&
             value == 0xff && registers[1] == 0, "RX error clears latch and preserves output");
     }
     printf("Register checks: %u, failures: %u\n", checks, failures);

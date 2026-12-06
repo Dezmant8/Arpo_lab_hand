@@ -259,7 +259,7 @@ CEcoUart1Lab_52B8C41DFactory g_xABEAF60061DB4BD99069992F52B8C41DFactory = {
     initCEcoUart1Lab_52B8C41D,
     "EcoUart1Lab\0",
     "1.0.0.0\0",
-    "Laboratory 4"
+    "CompanyName\0"
 };
 
 #ifdef ECO_DLL

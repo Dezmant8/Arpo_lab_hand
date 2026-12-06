@@ -2,26 +2,26 @@
 
 /* Register offsets from BCM2837 ARM Peripherals, section 13.4. */
 enum {
-    DATA = 0x00 / 4,
-    ERROR_CLEAR = 0x04 / 4,
-    FLAGS = 0x18 / 4,
-    INTEGER_DIVISOR = 0x24 / 4,
-    FRACTIONAL_DIVISOR = 0x28 / 4,
-    LINE_CONTROL = 0x2c / 4,
-    CONTROL = 0x30 / 4,
-    INTERRUPT_MASK = 0x38 / 4,
-    INTERRUPT_CLEAR = 0x44 / 4
+    DR = 0x00 / 4,
+    RSRECR = 0x04 / 4,
+    FR = 0x18 / 4,
+    IBRD = 0x24 / 4,
+    FBRD = 0x28 / 4,
+    LCRH = 0x2c / 4,
+    CR = 0x30 / 4,
+    IMSC = 0x38 / 4,
+    ICR = 0x44 / 4
 };
 
 enum {
     BUSY = 1u << 3,
-    RX_EMPTY = 1u << 4,
-    TX_FULL = 1u << 5,
-    FIFO_ENABLE = 1u << 4,
+    RXFE = 1u << 4,
+    TXFF = 1u << 5,
+    FEN = 1u << 4,
     EIGHT_DATA_BITS = 3u << 5,
-    UART_ENABLE = 1u,
-    TX_ENABLE = 1u << 8,
-    RX_ENABLE = 1u << 9,
+    UARTEN = 1u,
+    TXE = 1u << 8,
+    RXE = 1u << 9,
     RX_ERRORS = 0xf00u
 };
 
@@ -33,40 +33,40 @@ int16_t Pl011Configure(volatile uint32_t* port, uint32_t clockHz, uint32_t baud)
     uint64_t clocksPerBit;
 
     if (port == 0 || baud == 0) {
-        return PL011_INVALID;
+        return ERR_ECO_INVALIDARG;
     }
     clocksPerBit = (uint64_t)baud * 16u;
     if (clockHz < clocksPerBit || clockHz > clocksPerBit * 65535u) {
-        return PL011_INVALID;
+        return ERR_ECO_INVALIDARG;
     }
     /* IBRD:FBRD is a 16.6 fixed-point divisor. Round once before splitting. */
     divisor64 = ((uint64_t)clockHz * 4u + baud / 2u) / baud;
 
-    port[CONTROL] = 0;
-    while ((port[FLAGS] & BUSY) != 0) {
+    port[CR] = 0;
+    while ((port[FR] & BUSY) != 0) {
         /* Finish the current character before changing line control. */
     }
-    port[LINE_CONTROL] = 0;
-    port[INTERRUPT_MASK] = 0;
-    port[INTERRUPT_CLEAR] = 0x7ffu;
-    port[ERROR_CLEAR] = 0;
-    port[INTEGER_DIVISOR] = (uint32_t)(divisor64 >> 6);
-    port[FRACTIONAL_DIVISOR] = (uint32_t)(divisor64 & 63u);
-    port[LINE_CONTROL] = EIGHT_DATA_BITS | FIFO_ENABLE;
-    port[CONTROL] = UART_ENABLE | TX_ENABLE | RX_ENABLE;
-    return PL011_OK;
+    port[LCRH] = 0;
+    port[IMSC] = 0;
+    port[ICR] = 0x7ffu;
+    port[RSRECR] = 0;
+    port[IBRD] = (uint32_t)(divisor64 >> 6);
+    port[FBRD] = (uint32_t)(divisor64 & 63u);
+    port[LCRH] = EIGHT_DATA_BITS | FEN;
+    port[CR] = UARTEN | TXE | RXE;
+    return ERR_ECO_SUCCESS;
 }
 
 int16_t Pl011TryWrite(volatile uint32_t* port, uint8_t value)
 {
     if (port == 0) {
-        return PL011_INVALID;
+        return ERR_ECO_INVALIDARG;
     }
-    if ((port[FLAGS] & TX_FULL) != 0) {
-        return PL011_WOULD_BLOCK;
+    if ((port[FR] & TXFF) != 0) {
+        return ECO_UART_AGAIN;
     }
-    port[DATA] = value;
-    return PL011_OK;
+    port[DR] = value;
+    return ERR_ECO_SUCCESS;
 }
 
 int16_t Pl011TryRead(volatile uint32_t* port, uint8_t* value)
@@ -74,17 +74,17 @@ int16_t Pl011TryRead(volatile uint32_t* port, uint8_t* value)
     uint32_t word;
 
     if (port == 0 || value == 0) {
-        return PL011_INVALID;
+        return ERR_ECO_INVALIDARG;
     }
-    if ((port[FLAGS] & RX_EMPTY) != 0) {
-        return PL011_WOULD_BLOCK;
+    if ((port[FR] & RXFE) != 0) {
+        return ECO_UART_AGAIN;
     }
     /* A read pops one FIFO entry, including the error flags for that byte. */
-    word = port[DATA];
+    word = port[DR];
     if ((word & RX_ERRORS) != 0) {
-        port[ERROR_CLEAR] = 0;
-        return PL011_RECEIVE_ERROR;
+        port[RSRECR] = 0;
+        return ERR_ECO_FAIL;
     }
     *value = (uint8_t)word;
-    return PL011_OK;
+    return ERR_ECO_SUCCESS;
 }

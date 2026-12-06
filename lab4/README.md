@@ -46,7 +46,7 @@ make -C lab4/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1 Pi3-64
 [registers.c](Eco.Uart1Lab/UnitTestFiles/SourceFiles/registers.c) проверяет делитель скорости, состояния FIFO и четыре флага ошибок PL011. Пример запуска из каталога `lab4` на macOS или Linux
 
 ```sh
-cc -std=c89 -DECO_OS -isystem "$ECO_FRAMEWORK/Eco.Core1/SharedFiles" -IEco.Uart1Lab/HeaderFiles Eco.Uart1Lab/UnitTestFiles/SourceFiles/registers.c Eco.Uart1Lab/SourceFiles/Pl011.c -o /tmp/eco-uart-registers
+cc -std=c89 -DECO_OS -isystem "$ECO_FRAMEWORK/Eco.Core1/SharedFiles" -IEco.Uart1Lab/HeaderFiles -IEco.Uart1Lab/SharedFiles Eco.Uart1Lab/UnitTestFiles/SourceFiles/registers.c Eco.Uart1Lab/SourceFiles/Pl011.c -o /tmp/eco-uart-registers
 /tmp/eco-uart-registers
 ```
 
