@@ -162,7 +162,6 @@ clean:
 	$(RM) $(MAP) $(SWALLOW_OUTPUT)
 	$(RM) kernel.elf $(SWALLOW_OUTPUT)
 	$(RM) $(LIST) $(SWALLOW_OUTPUT)
-	$(RM) kernel8.img $(SWALLOW_OUTPUT)
 	$(RM) $(OBJDIR)$(SLASH)*.o $(SWALLOW_OUTPUT)
 	$(RM) $(OBJDIR)$(SLASH)*.s $(SWALLOW_OUTPUT)
 	echo CLEAN COMPLETED
