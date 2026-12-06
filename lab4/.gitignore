@@ -5,3 +5,4 @@ kernel.map
 kernel8.img
 qemu.log
 BuildFiles/
+/report.docx

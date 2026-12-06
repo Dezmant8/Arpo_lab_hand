@@ -2,9 +2,19 @@
 
 Тема № 7 из «Списка заданий (часть 2)». Компонент Eco.Uart1Lab управляет портом UART0 (PL011) через регистры BCM2837. Клиент для Eco OS получает частоту через Mailbox, открывает порт через шину Eco, выводит результат самопроверки через Virtual FrameBuffer и возвращает в последовательный терминал каждый принятый байт.
 
-[Отчёт в Word](report.docx) · [Сборка компонента для Eco OS AArch64](../artifacts/ecoos-arm64/lab4/libABEAF60061DB4BD99069992F52B8C41D.a)
+[Готовый образ для QEMU](../artifacts/ecoos-arm64/lab4/kernel8.img) · [Сборка компонента для Eco OS AArch64](../artifacts/ecoos-arm64/lab4/libABEAF60061DB4BD99069992F52B8C41D.a)
 
-## Сборка и запуск
+## Запуск готового образа
+
+Ветка `lab4-uart` содержит образ гостевой Eco OS со статически подключённым компонентом UART. С установленным `qemu-system-aarch64` (в Windows — `qemu-system-aarch64.exe`) выполните из корня репозитория
+
+```sh
+qemu-system-aarch64 -M raspi3b -kernel artifacts/ecoos-arm64/lab4/kernel8.img -serial stdio
+```
+
+В окне эмулятора появится сообщение о самопроверке компонента. После приглашения `UART ready` введите текст в терминале и проверьте, что гость возвращает введённые байты. Для запуска без графического окна добавьте `-display none`. Для автоматической проверки готового образа выполните `python3 lab4/tests/serial_echo.py artifacts/ecoos-arm64/lab4/kernel8.img` (в Windows — `python`).
+
+## Сборка из исходников
 
 Целевая плата для всех сборок — Raspberry Pi 3B (Eco OS, AArch64). Нужны GNU Make и кросс-компилятор преподавателя для той ОС, на которой запускается сборка. Содержимое `Eco.Lab4_20261202.zip` распакуйте в `.eco/lab4/Template/`, а `Eco.Framework_20261201.zip` — в `.eco/lab4/Eco.Framework/`. В таблице приведены имена каталогов компилятора, которые используют декабрьские Makefile. Внутри каждого каталога должен находиться `bin`. [Поставка преподавателя](https://1drv.ms/f/c/1fbab0790ec5f450/ElD0xQ55sLoggB8pTAAAAAABDFPTxRzN5_Nk3Q7fsAlX1A?e=7MQgOy)
 
