@@ -1,4 +1,4 @@
-/*
+﻿/*
  * <кодировка символов>
  *   Cyrillic (UTF-8 with signature) - Codepage 65001
  * </кодировка символов>
@@ -27,7 +27,7 @@
  * </сводка>
  *
  * <описание>
- *   Функция QueryInterface для интерфейса IEcoUart1Lab
+ *   Функция QueryInterface для интерфейса IEcoUart1
  * </описание>
  *
  */
@@ -57,7 +57,7 @@ static int16_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_QueryInterface(/* in */ IEcoU
  * </сводка>
  *
  * <описание>
- *   Функция AddRef для интерфейса IEcoUart1Lab
+ *   Функция AddRef для интерфейса IEcoUart1
  * </описание>
  *
  */
@@ -79,7 +79,7 @@ static uint32_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_AddRef(/* in */ IEcoUart1Ptr
  * </сводка>
  *
  * <описание>
- *   Функция Release для интерфейса IEcoUart1Lab
+ *   Функция Release для интерфейса IEcoUart1
  * </описание>
  *
  */
@@ -147,7 +147,7 @@ int16_t ECOCALLMETHOD initCEcoUart1Lab_52B8C41D(void* me, void* system) {
     return ERR_ECO_SUCCESS;
 }
 
-/* Create Virtual Table IEcoUart1Lab */
+/* Create Virtual Table IEcoUart1 */
 IEcoUart1VTbl g_xF4B28F64767E4FD485B89CB738931F64VTbl_52B8C41D = {
     CEcoUart1Lab_52B8C41D_QueryInterface,
     CEcoUart1Lab_52B8C41D_AddRef,

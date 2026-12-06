@@ -12,7 +12,7 @@
 |---|---|
 | Windows x86_64, командная строка cmd | `eco-aarch64-none-elf-gcc-13.2.0-windows-x86_64` |
 | Linux или WSL, x86_64 | `eco-aarch64-none-elf-gcc-13.2.0-linux-x86_64` |
-| macOS, Intel | `eco-aarch64-none-elf-gcc-13.2.0-macos-x86_64` |
+| macOS, Intel (каталог предусмотрен шаблоном, архив в папке преподавателя на 06.12.2026 отсутствовал) | `eco-aarch64-none-elf-gcc-13.2.0-macos-x86_64` |
 | macOS, Apple Silicon | `eco-aarch64-none-elf-gcc-13.2.0-macos-arm64` |
 
 По умолчанию `ECO_TOOLCHAIN` указывает на `.eco/lab4` от корня репозитория. При другой раскладке задайте абсолютные пути в `ECO_TOOLCHAIN` (родитель каталога из таблицы), `ECO_FRAMEWORK` и `ECO_LAB4_TEMPLATE`. Используйте пути без пробелов, поскольку Makefile поставки передают их компилятору без кавычек. Название каталога проекта `aarch64_gcc_13_2_1` сохранено из шаблона, версия компилятора в декабрьской поставке — 13.2.0.
@@ -26,7 +26,19 @@ make -C lab4 run
 
 Первая команда собирает статический компонент, затем образ `lab4/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/kernel8.img` через цель `Pi3-64`. Для второй команды нужен `qemu-system-aarch64` в PATH (в Windows — `qemu-system-aarch64.exe`). Make выбирает [run.bat](MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/run.bat) для Windows и [run.sh](MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/run.sh) для macOS и Linux. В обоих скриптах используется `-M raspi3b -serial stdio`. В macOS скрипт выбирает Cocoa, в Linux — доступный графический интерфейс QEMU. После строки `UART ready` вводите текст в запустившем QEMU терминале. Гость возвращает введённые байты, а окно QEMU показывает видеобуфер.
 
-Для автоматических проверок выполните `make -C lab4 test`. Дополнительно нужны системный компилятор C (по умолчанию `cc`, в Windows — `gcc` для Windows) и Python 3 (`python3`, в Windows — `python`). Их команды можно задать переменными `HOST_CC` и `PYTHON`. Проверки запускают эмулятор без окна. Полная сборка и тесты выполнены на macOS Apple Silicon.
+Для отладочной сборки выполните `make -C lab4 DEBUG=1`. При компоновке образа используется UART из `StaticDebug`, для обычной сборки — из `StaticRelease`. Готовые библиотеки Eco.Framework в обоих случаях берутся из `StaticRelease`.
+
+Для отдельной сборки компонента задайте `ECO_TOOLCHAIN` и `ECO_FRAMEWORK`, перейдите в каталог его [Makefile](Eco.Uart1Lab/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/Makefile) и запустите штатный [build.sh](Eco.Uart1Lab/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/build.sh) (StaticDebug) или [build.bat](Eco.Uart1Lab/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/build.bat) (StaticRelease и StaticDebug).
+
+Для автоматических проверок выполните `make -C lab4 test`. Дополнительно нужны системный компилятор C (по умолчанию `cc`, в Windows — `gcc` для Windows) и Python 3 (`python3`, в Windows — `python`). Их команды можно задать переменными `HOST_CC` и `PYTHON`. Проверки запускают эмулятор без окна.
+
+### Проверенные сборки
+
+| Среда сборки | StaticRelease и StaticDebug |
+|---|---|
+| macOS, Apple Silicon | Обе конфигурации собраны GCC преподавателя. В каждой прошли 19 проверок регистров и 4 проверки эха в QEMU 11.1.4. |
+| Debian, x86_64 в Docker | Обе конфигурации собраны Linux-версией того же GCC. В каждой прошли 19 проверок регистров и 4 проверки эха в QEMU 10.0.13. |
+| Windows x86_64 через Wine | Windows-версии GNU Make 4.4.1 и GCC преподавателя собрали обе конфигурации через `cmd`. Каждый образ прошёл 4 проверки эха в QEMU для Linux. Запуск QEMU в самой Windows отдельно не проверялся. |
 
 ## Исходники и проверки
 

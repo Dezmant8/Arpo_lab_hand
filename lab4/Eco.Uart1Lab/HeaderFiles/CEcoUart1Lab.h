@@ -1,4 +1,4 @@
-/*
+﻿/*
  * <кодировка символов>
  *   Cyrillic (UTF-8 with signature) - Codepage 65001
  * </кодировка символов>
@@ -24,7 +24,7 @@
 
 typedef struct CEcoUart1Lab_52B8C41D {
 
-    /* Таблица функций интерфейса IEcoUart1Lab */
+    /* Таблица функций интерфейса IEcoUart1 */
     IEcoUart1VTbl* m_pVTblIUart;
 
     /* Счетчик ссылок */
