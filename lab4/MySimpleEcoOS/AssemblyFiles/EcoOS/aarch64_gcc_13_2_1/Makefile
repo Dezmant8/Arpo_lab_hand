@@ -63,7 +63,7 @@ ARCH_TARGET = arm64-v8a
 endif
 endif
 
-INC = -I../../../../tests \
+INC = \
 -I ..$(SLASH)..$(SLASH)..$(SLASH)HeaderFiles \
 -I ..$(SLASH)..$(SLASH)..$(SLASH)SharedFiles \
 -I ..$(SLASH)..$(SLASH)..$(SLASH)..$(SLASH)Eco.Uart1Lab$(SLASH)SharedFiles \
@@ -85,13 +85,13 @@ LIB = \
 
 # source files.
 SRC = \
-..$(SLASH)..$(SLASH)..$(SLASH)SourceFiles$(SLASH)MySimpleEcoOS.c ../../../../tests/UartCases.c
+..$(SLASH)..$(SLASH)..$(SLASH)SourceFiles$(SLASH)MySimpleEcoOS.c
 
 
 Pi3-64: CFLAGS = $(CCFLAGS_TARGET)  -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53  -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -nostdlib -nostartfiles -DECO_OS -DECO_AARCH64 -DECO_BCM283X -DUGUID_UTILITY $(INC)
 Pi3-64: IMGFILE = kernel8.img
-Pi3-64: LINKERFILE = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/startup.ld
-Pi3-64: PISTART = $(ECO_LAB4_TEMPLATE)/MySimpleEcoOS/SourceFiles/entry.S
+Pi3-64: LINKERFILE = startup.ld
+Pi3-64: PISTART = ..$(SLASH)..$(SLASH)..$(SLASH)SourceFiles$(SLASH)entry.S
 
 LDFLAGS = -g -ggdb -nostartfiles -ffreestanding -fno-asynchronous-unwind-tables -fomit-frame-pointer
 

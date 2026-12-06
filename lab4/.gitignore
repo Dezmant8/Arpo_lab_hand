@@ -1,8 +1,8 @@
 *.o
+*.so
 kernel.elf
 kernel.list
 kernel.map
-kernel8.img
 qemu.log
-BuildFiles/
+StaticDebug/
 /report.docx
