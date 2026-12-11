@@ -1,5 +1,4 @@
 #!/bin/bash
-cd "$(dirname "$0")" || exit 1
 set --
 if [ "$(uname -s)" = Darwin ]; then
   set -- -display cocoa
