@@ -37,7 +37,7 @@ void client_close(ClientRuntime* runtime)
     }
 }
 
-int compare_ints(const void* left, const void* right)
+int ECOCDECLMETHOD compare_ints(const void* left, const void* right)
 {
     int first = *(const int*)left;
     int second = *(const int*)right;

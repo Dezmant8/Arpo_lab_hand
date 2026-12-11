@@ -7,7 +7,7 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* system)
     ClientRuntime runtime;
     IEcoSortAndSearch* sort = 0;
     ParallelPool pool;
-    EcoSortStats statistics;
+    const int expected[] = {-20, -4, 0, 1, 6, 7, 7, 18, 93};
     int values[] = {18, -4, 7, 7, 0, 93, 1, -20, 6};
     size_t count = sizeof(values) / sizeof(values[0]);
     size_t index;
@@ -28,7 +28,12 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* system)
         status = sort->pVTbl->SetExecutor(sort, 4, parallel_pool_execute, &pool);
         if (status == ERR_ECO_SUCCESS) {
             sort->pVTbl->Sort(sort, values, count, sizeof(values[0]), compare_ints);
-            status = sort->pVTbl->GetStatus(sort, &statistics);
+            for (index = 0; index < count; ++index) {
+                if (values[index] != expected[index]) {
+                    status = ERR_ECO_FAIL;
+                    break;
+                }
+            }
         }
         sort->pVTbl->SetExecutor(sort, 1, 0, 0);
         parallel_pool_close(&pool);
@@ -38,11 +43,6 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* system)
         for (index = 0; index < count; ++index) {
             printf("%d%s", values[index], index + 1 == count ? "\n" : " ");
         }
-        printf("padded=%lu stages=%lu network_pairs=%lu scratch_bytes=%lu\n",
-            (unsigned long)statistics.padded_count,
-            (unsigned long)statistics.stages,
-            (unsigned long)statistics.network_pairs,
-            (unsigned long)statistics.scratch_bytes);
     }
     sort->pVTbl->Release(sort);
     client_close(&runtime);
