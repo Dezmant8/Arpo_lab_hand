@@ -1,12 +1,15 @@
 # Лабораторные работы по АОМК
 
-Тема 64 — параллельная битонная сортировка.
+Работы 1–3 посвящены теме 64 — параллельной битонной сортировке. Работа 4 посвящена теме 7 — компоненту UART для Raspberry Pi 3B.
 
 | Работа | Основная реализация | Клиент для проверки |
 |---|---|---|
 | [1. Сортировка](lab1/README.md) | [Алгоритм](lab1/Eco.Lab1/SourceFiles/BitonicSort.c), [компонент](lab1/Eco.Lab1/SourceFiles/CEcoLab1.c) | [EcoLab1.c](lab1/Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c) |
 | [2. Включение и агрегирование](lab2/README.md) | [Внешний Eco.Lab2](lab2/Eco.Lab2/SourceFiles/CEcoLab2.c), [вложенный Eco.Lab1](lab2/Eco.Lab1/SourceFiles/CEcoLab1.c) | [EcoLab2.c](lab2/Eco.Lab2/UnitTestFiles/SourceFiles/EcoLab2.c) |
 | [3. Точки подключения](lab3/README.md) | [Компонент с событиями](lab3/Eco.Lab1/SourceFiles/CEcoLab1.c), [точка подключения](lab3/Eco.Lab1/SourceFiles/CEcoLab1ConnectionPoint.c) | [UnitTest](lab3/Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c), [два источника и два приёмника](lab3/Demo.c) |
+| [4. UART для Raspberry Pi 3B](lab4/README.md) | [Компонент UART](lab4/Eco.Uart1Lab/SourceFiles/CEcoUart1Lab.c), [драйвер PL011](lab4/Eco.Uart1Lab/SourceFiles/Pl011.c) | [MySimpleEcoOS.c](lab4/MySimpleEcoOS/SourceFiles/MySimpleEcoOS.c) |
+
+Для работы 4 см. [запуск готового образа в QEMU](lab4/README.md#запуск) и [сборку из исходников](lab4/README.md#сборка-из-исходников). Разделы ниже относятся к работам 1–3.
 
 ## Запуск на Mac с Apple Silicon
 
