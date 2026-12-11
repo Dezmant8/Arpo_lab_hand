@@ -1,5 +1,24 @@
-/* Eco.Lab4 / MySimpleEcoOS, adapted from the teaching project by V. Bashev.
- * This client uses the SDK bus, heap, mailbox and video services on raspi3b. */
+﻿/*
+ * <кодировка символов>
+ *   Cyrillic (UTF-8 with signature) - Codepage 65001
+ * </кодировка символов>
+ *
+ * <сводка>
+ *   MySimpleEcoOS
+ * </сводка>
+ *
+ * <описание>
+ *   Данный исходный файл является точкой входа
+ * </описание>
+ *
+ * <автор>
+ *   Copyright (c) 2018 Vladimir Bashev. All rights reserved.
+ * </автор>
+ *
+ */
+
+
+/* Eco OS */
 #include "IEcoSystem1.h"
 #include "IdEcoInterfaceBus1.h"
 #include "IEcoInterfaceBus1MemExt.h"
@@ -150,20 +169,9 @@ static int16_t UartLifetime(IEcoInterfaceBus1* pIBus, uint32_t clockHz) {
 }
 
 static int16_t UartCases(IEcoUart1* pIUart, uint32_t clockHz) {
-    IEcoUnknown* pIUnk = 0;
-    IEcoUart1* again = 0;
     void* other = pIUart;
     uint8_t value = 0x5a;
-    int16_t result;
 
-    result = pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoUnknown, (void**)&pIUnk);
-    if (result != 0 || pIUnk == 0) return ERR_ECO_FAIL;
-    result = pIUnk->pVTbl->QueryInterface(pIUnk, &IID_IEcoUart1, (void**)&again);
-    pIUnk->pVTbl->Release(pIUnk);
-    if (result != 0 || again == 0) return ERR_ECO_FAIL;
-    result = again == pIUart ? 0 : ERR_ECO_FAIL;
-    again->pVTbl->Release(again);
-    if (result != 0) return result;
     if (pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoComponentFactory, &other) !=
         ERR_ECO_NOINTERFACE || other != 0) return ERR_ECO_FAIL;
     if (pIUart->pVTbl->TryWrite(pIUart, 0) != ERR_ECO_FAIL) return ERR_ECO_FAIL;

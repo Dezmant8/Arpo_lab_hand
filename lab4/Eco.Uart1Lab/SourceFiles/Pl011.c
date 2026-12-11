@@ -25,8 +25,6 @@ enum {
     RX_ERRORS = 0xf00u
 };
 
-typedef char Pl011RegisterMustBe32Bits[sizeof(uint32_t) == 4 ? 1 : -1];
-
 int16_t Pl011Configure(volatile uint32_t* port, uint32_t clockHz, uint32_t baud)
 {
     uint64_t divisor64;

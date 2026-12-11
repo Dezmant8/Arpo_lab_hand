@@ -1,8 +1,6 @@
-*.o
 *.so
 kernel.elf
 kernel.list
 kernel.map
 qemu.log
-StaticDebug/
 /report.docx

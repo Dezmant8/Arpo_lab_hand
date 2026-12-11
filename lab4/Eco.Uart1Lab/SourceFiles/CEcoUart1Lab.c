@@ -42,11 +42,19 @@ static int16_t ECOCALLMETHOD CEcoUart1Lab_52B8C41D_QueryInterface(/* in */ IEcoU
         return ERR_ECO_POINTER;
     }
 
-    if (!IsEqualUGUID(riid, &IID_IEcoUart1) && !IsEqualUGUID(riid, &IID_IEcoUnknown)) {
+    /* Проверка и получение запрошенного интерфейса */
+    if ( IsEqualUGUID(riid, &IID_IEcoUart1) ) {
+        *ppv = &pCMe->m_pVTblIUart;
+        pCMe->m_pVTblIUart->AddRef((IEcoUart1Ptr_t)pCMe);
+    }
+    else if ( IsEqualUGUID(riid, &IID_IEcoUnknown) ) {
+        *ppv = &pCMe->m_pVTblIUart;
+        pCMe->m_pVTblIUart->AddRef((IEcoUart1Ptr_t)pCMe);
+    }
+    else {
+        *ppv = 0;
         return ERR_ECO_NOINTERFACE;
     }
-    *ppv = &pCMe->m_pVTblIUart;
-    pCMe->m_pVTblIUart->AddRef(me);
     return ERR_ECO_SUCCESS;
 }
 

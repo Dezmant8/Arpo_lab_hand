@@ -255,8 +255,8 @@ IEcoComponentFactoryVTbl g_xABEAF60061DB4BD99069992F52B8C41DFactoryVTbl = {
 CEcoUart1Lab_52B8C41DFactory g_xABEAF60061DB4BD99069992F52B8C41DFactory = {
     &g_xABEAF60061DB4BD99069992F52B8C41DFactoryVTbl,
     0,
-    createCEcoUart1Lab_52B8C41D,
-    initCEcoUart1Lab_52B8C41D,
+    (CreateInstance)createCEcoUart1Lab_52B8C41D,
+    (InitInstance)initCEcoUart1Lab_52B8C41D,
     "EcoUart1Lab\0",
     "1.0.0.0\0",
     "CompanyName\0"
