@@ -43,10 +43,4 @@ make -C lab4/MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1 Pi3-64
 
 При загрузке гостевой клиент проверяет получение `IEcoUart1` через `IEcoUnknown`, время жизни порта, открытие несколькими клиентами и ошибки аргументов. [Клиент и примеры](MySimpleEcoOS/SourceFiles/MySimpleEcoOS.c)
 
-[serial_echo.py](Eco.Uart1Lab/UnitTestFiles/SourceFiles/serial_echo.py) загружает готовый образ в QEMU и сравнивает отправленные и принятые байты. Выполните из каталога `lab4` (в Windows используйте `python`)
-
-```sh
-python3 Eco.Uart1Lab/UnitTestFiles/SourceFiles/serial_echo.py MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/kernel8.img
-```
-
 Фабрика основана на Eco.Mutex1Lab, статический экземпляр порта — на примере Eco.MemoryManager1Lab. Регистры PL011 описаны в `Doc/BCM2837-ARM-Peripherals.pdf` из шаблона, § 13.4. В работе по теме № 16 для сравнения использована функция диагностической передачи символа. [Пример Zzzpize](https://github.com/Zzzpize/EcoLab1/blob/c2169cdebae86b37430004f0936c9373688738cb/MySimpleEcoOS/SourceFiles/MySimpleEcoOS.c#L49-L53)
