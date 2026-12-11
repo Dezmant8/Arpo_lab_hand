@@ -1,6 +1,0 @@
-*.so
-kernel.elf
-kernel.list
-kernel.map
-qemu.log
-/report.docx
