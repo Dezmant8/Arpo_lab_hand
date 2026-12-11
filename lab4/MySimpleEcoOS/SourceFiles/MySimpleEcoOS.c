@@ -57,51 +57,112 @@ static int16_t Echo(IEcoUart1* pIUart) {
     }
 }
 
-/* Hold only IEcoUnknown, reacquire UART, and release the last reference. */
-static int16_t UartLifetime(IEcoInterfaceBus1* pIBus, uint32_t clockHz) {
+/* Test results use the template's framebuffer. UART stays available for echo. */
+static IEcoVBIOS1Video* g_pIVideo = 0;
+static uint16_t g_iPassed = 0;
+static uint16_t g_iFailed = 0;
+
+static uint8_t WriteText(uint8_t column, uint8_t row, uint8_t color, char_t* text) {
+    uint16_t count = 0;
+    while (text[count] != 0) {
+        ++count;
+    }
+    g_pIVideo->pVTbl->WriteString(g_pIVideo, 0, 0, column, row, color, text, count);
+    return (uint8_t)(column + count);
+}
+
+static void Check(char_t* name, bool_t passed) {
+    uint8_t row = (uint8_t)(2 + g_iPassed + g_iFailed);
+    if (passed) {
+        WriteText(0, row, CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_GREEN, "[OK]");
+        ++g_iPassed;
+    }
+    else {
+        WriteText(0, row, CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_RED, "[FAIL]");
+        ++g_iFailed;
+    }
+    WriteText(7, row, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, name);
+}
+
+static void WriteCount(uint8_t column, uint8_t row, char_t* label, uint16_t count) {
+    char_t digits[6];
+    uint16_t pos = sizeof(digits) - 1;
+    digits[pos] = 0;
+    do {
+        digits[--pos] = (char_t)('0' + count % 10);
+        count /= 10;
+    } while (count != 0);
+    column = WriteText(column, row, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, label);
+    WriteText(column, row, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, digits + pos);
+}
+
+/* Release the first UART reference before reacquiring it through IEcoUnknown. */
+static void UartLifetime(IEcoInterfaceBus1* pIBus, uint32_t clockHz) {
     IEcoComponentFactory* factory = GetIEcoComponentFactoryPtr_ABEAF60061DB4BD99069992F52B8C41D;
     IEcoUart1* pIUart = 0;
     IEcoUnknown* pIUnk = 0;
     void* output = pIBus;
     int16_t result;
+    bool_t passed;
 
     result = factory->pVTbl->Alloc(factory, (IEcoUnknown*)pIBus, (IEcoUnknown*)pIBus,
         &IID_IEcoUnknown, &output);
-    if (result != ERR_ECO_NOAGGREGATION || output != 0) return ERR_ECO_FAIL;
+    Check("Factory rejects aggregation", result == ERR_ECO_NOAGGREGATION && output == 0);
+    if (result == 0 && output != 0) {
+        ((IEcoUnknown*)output)->pVTbl->Release((IEcoUnknown*)output);
+    }
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoUart1Lab, 0,
         &IID_IEcoUart1, (void**)&pIUart);
-    if (result != 0 || pIUart == 0) return ERR_ECO_FAIL;
-    result = pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoUnknown, (void**)&pIUnk);
-    pIUart->pVTbl->Release(pIUart);
-    if (result != 0 || pIUnk == 0) return ERR_ECO_FAIL;
-    pIUart = 0;
-    result = pIUnk->pVTbl->QueryInterface(pIUnk, &IID_IEcoUart1, (void**)&pIUart);
-    pIUnk->pVTbl->Release(pIUnk);
-    if (result != 0 || pIUart == 0) return ERR_ECO_FAIL;
-    result = pIUart->pVTbl->Configure(pIUart, clockHz, 115200);
-    if (result != 0) return result;
-    /* Both clients own the same hardware port and contribute one reference. */
+    Check("Open UART via Eco bus", result == 0 && pIUart != 0);
+
+    passed = pIUart != 0 &&
+        pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoUnknown, (void**)&pIUnk) == 0 && pIUnk != 0;
+    Check("UART exposes IEcoUnknown", passed);
+    if (pIUart != 0) {
+        pIUart->pVTbl->Release(pIUart);
+        pIUart = 0;
+    }
+    passed = pIUnk != 0 &&
+        pIUnk->pVTbl->QueryInterface(pIUnk, &IID_IEcoUart1, (void**)&pIUart) == 0 && pIUart != 0;
+    Check("IEcoUnknown retains the UART instance", passed);
+    if (pIUnk != 0) {
+        pIUnk->pVTbl->Release(pIUnk);
+        pIUnk = 0;
+    }
+    Check("Configure retained UART at 115200 baud",
+        pIUart != 0 && pIUart->pVTbl->Configure(pIUart, clockHz, 115200) == 0);
+
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoUart1Lab, 0,
         &IID_IEcoUnknown, (void**)&pIUnk);
-    if (result != 0 || pIUnk == 0) return ERR_ECO_FAIL;
-    if ((void*)pIUnk != (void*)pIUart) return ERR_ECO_FAIL;
-    if (pIUnk->pVTbl->Release(pIUnk) != 1) return ERR_ECO_FAIL;
-    return pIUart->pVTbl->Release(pIUart) == 0 ? 0 : ERR_ECO_FAIL;
+    Check("Two clients share one UART", result == 0 && pIUnk != 0 && (void*)pIUnk == (void*)pIUart);
+    Check("Release one client leaves one reference", pIUnk != 0 && pIUnk->pVTbl->Release(pIUnk) == 1);
+    Check("Release last client leaves zero references", pIUart != 0 && pIUart->pVTbl->Release(pIUart) == 0);
 }
 
-static int16_t UartCases(IEcoUart1* pIUart, uint32_t clockHz) {
+static void UartCases(IEcoUart1* pIUart, uint32_t clockHz) {
     void* other = pIUart;
     uint8_t value = 0x5a;
+    int16_t result = ERR_ECO_POINTER;
 
-    if (pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoComponentFactory, &other) !=
-        ERR_ECO_NOINTERFACE || other != 0) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->TryWrite(pIUart, 0) != ERR_ECO_FAIL) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->TryRead(pIUart, &value) != ERR_ECO_FAIL) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->Configure(pIUart, clockHz, 0) != ERR_ECO_INVALIDARG) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->Configure(pIUart, 0, 115200) != ERR_ECO_INVALIDARG) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->Configure(pIUart, clockHz, 115200) != 0) return ERR_ECO_FAIL;
-    if (pIUart->pVTbl->TryRead(pIUart, 0) != ERR_ECO_POINTER) return ERR_ECO_FAIL;
-    return 0;
+    if (pIUart != 0) {
+        result = pIUart->pVTbl->QueryInterface(pIUart, &IID_IEcoComponentFactory, &other);
+    }
+    Check("Unknown interface is rejected", result == ERR_ECO_NOINTERFACE && other == 0);
+    if (result == 0 && other != 0) {
+        ((IEcoUnknown*)other)->pVTbl->Release((IEcoUnknown*)other);
+    }
+    Check("Write before Configure is rejected",
+        pIUart != 0 && pIUart->pVTbl->TryWrite(pIUart, 0) == ERR_ECO_FAIL);
+    Check("Read before Configure is rejected",
+        pIUart != 0 && pIUart->pVTbl->TryRead(pIUart, &value) == ERR_ECO_FAIL);
+    Check("Zero baud rate is rejected",
+        pIUart != 0 && pIUart->pVTbl->Configure(pIUart, clockHz, 0) == ERR_ECO_INVALIDARG);
+    Check("Zero input clock is rejected",
+        pIUart != 0 && pIUart->pVTbl->Configure(pIUart, 0, 115200) == ERR_ECO_INVALIDARG);
+    Check("Configure reopened UART at 115200 baud",
+        pIUart != 0 && pIUart->pVTbl->Configure(pIUart, clockHz, 115200) == 0);
+    Check("Null receive buffer is rejected",
+        pIUart != 0 && pIUart->pVTbl->TryRead(pIUart, 0) == ERR_ECO_POINTER);
 }
 
 /*
@@ -125,14 +186,11 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     /* Указатель на интерфейс для работы c буфером кадров видеоустройства */
     IEcoVFB1* pIVFB = 0;
     ECO_VFB_1_SCREEN_MODE xScreenMode = {0};
-    IEcoVBIOS1Video* pIVideo = 0;
     IEcoIPCCMailbox1* pIMailbox = 0;
     IEcoUart1* pIUart = 0;
     uint32_t buffer[5] = { 0 };
     uint32_t clockHz = 0;
-    static char_t title[] = "Eco OS | Lab 4 | Raspberry Pi 3B";
-    static char_t status[] = "UART0 PL011   115200 baud   8N1";
-    static char_t echo[] = "Component tests passed. Type in the serial terminal.";
+    uint8_t summaryRow;
 
     (void)pIUnk;
     /* Создание экземпляра интерфейсной шины */
@@ -153,9 +211,7 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
 
     /* Регистрация статического компонента для работы с ящиком прошивки */
     result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoIPCCMailbox1, (IEcoUnknown*)GetIEcoComponentFactoryPtr_F10BC39A4F2143CF8A1E104650A2C302);
-    /* Проверка */
     if (result != 0) {
-        /* Освобождение в случае ошибки */
         goto Release;
     }
 
@@ -184,40 +240,6 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
         goto Release;
     }
 
-    /* Получение интерфейса для работы с почтовым ящиком прошивки */
-    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoIPCCMailbox1, 0, &IID_IEcoIPCCMailbox1, (void**) &pIMailbox);
-    /* Проверка */
-    if (result != 0 || pIMailbox == 0) {
-        /* Освобождение в случае ошибки */
-        goto Release;
-    }
-
-    result = pIMailbox->pVTbl->ProcessingByArgs(pIMailbox, ECO_MB_CHANNEL_PROPERTY_ARM,
-        &buffer[0], 5, ECO_MB_CHANNEL_PROPERTY_GET_CLOCK_RATE, 8u, 4u, CLK_UART_ID, 0u);
-    pIMailbox->pVTbl->Release(pIMailbox);
-    if (result != 0 || buffer[2] != 0x80000008u || buffer[3] != CLK_UART_ID || buffer[4] == 0) {
-        goto Release;
-    }
-    clockHz = buffer[4];
-
-    result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoUart1Lab,
-        (IEcoUnknown*)GetIEcoComponentFactoryPtr_ABEAF60061DB4BD99069992F52B8C41D);
-    if (result != 0) {
-        goto Release;
-    }
-    result = UartLifetime(pIBus, clockHz);
-    if (result != 0) {
-        goto Release;
-    }
-    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoUart1Lab, 0, &IID_IEcoUart1, (void**) &pIUart);
-    if (result != 0 || pIUart == 0) {
-        goto Release;
-    }
-    result = UartCases(pIUart, clockHz);
-    if (result != 0) {
-        goto Release;
-    }
-
     result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoVFB1, (IEcoUnknown*)GetIEcoComponentFactoryPtr_939B1DCDB6404F7D9C072291AF252188);
     if (result != 0) {
         goto Release;
@@ -236,26 +258,50 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
         result = pIVFB->pVTbl->Create(pIVFB, 0, 0, xScreenMode.Width, xScreenMode.Height);
     }
     if (result == 0) {
-        result = pIVFB->pVTbl->QueryInterface(pIVFB, &IID_IEcoVBIOS1Video, (void**) &pIVideo);
+        result = pIVFB->pVTbl->QueryInterface(pIVFB, &IID_IEcoVBIOS1Video, (void**) &g_pIVideo);
     }
-    if (result == 0 && pIVideo != 0) {
-        result = pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, 0,
-            CHARACTER_ATTRIBUTE_FORE_COLOR_GREEN, title, sizeof(title) - 1);
-        if (result == 0) result = pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, 2,
-            CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, status, sizeof(status) - 1);
-        if (result == 0) result = pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, 4,
-            CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, echo, sizeof(echo) - 1);
-        pIVideo->pVTbl->Release(pIVideo);
+    if (result != 0 || g_pIVideo == 0) {
+        goto Release;
     }
-    else if (result == 0) {
-        result = ERR_ECO_NOINTERFACE;
+    WriteText(0, 0, CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_GREEN, "Eco OS | Lab 4 | Raspberry Pi 3B | UART0 PL011");
+
+    /* Получение частоты UART через почтовый ящик прошивки */
+    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoIPCCMailbox1, 0, &IID_IEcoIPCCMailbox1, (void**) &pIMailbox);
+    if (result == 0 && pIMailbox != 0) {
+        result = pIMailbox->pVTbl->ProcessingByArgs(pIMailbox, ECO_MB_CHANNEL_PROPERTY_ARM,
+            &buffer[0], 5, ECO_MB_CHANNEL_PROPERTY_GET_CLOCK_RATE, 8u, 4u, CLK_UART_ID, 0u);
+        pIMailbox->pVTbl->Release(pIMailbox);
+        if (result == 0 && buffer[2] == 0x80000008u && buffer[3] == CLK_UART_ID) {
+            clockHz = buffer[4];
+        }
     }
-    pIVFB->pVTbl->Release(pIVFB);
-    if (result == 0) {
+    Check("Read UART clock from firmware", clockHz != 0);
+
+    result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoUart1Lab,
+        (IEcoUnknown*)GetIEcoComponentFactoryPtr_ABEAF60061DB4BD99069992F52B8C41D);
+    Check("Register UART component on Eco bus", result == 0);
+    UartLifetime(pIBus, clockHz);
+    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoUart1Lab, 0, &IID_IEcoUart1, (void**) &pIUart);
+    Check("Reopen UART after last Release", result == 0 && pIUart != 0);
+    UartCases(pIUart, clockHz);
+
+    summaryRow = (uint8_t)(3 + g_iPassed + g_iFailed);
+    WriteCount(0, summaryRow, "Total: ", g_iPassed + g_iFailed);
+    WriteCount(14, summaryRow, "Passed: ", g_iPassed);
+    WriteCount(29, summaryRow, "Failed: ", g_iFailed);
+    if (g_iFailed == 0) {
+        WriteText(0, summaryRow + 2, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE,
+            "UART ready - type in the serial terminal (115200, 8N1).");
         Echo(pIUart);
     }
 
 Release:
+    if (g_pIVideo != 0) {
+        g_pIVideo->pVTbl->Release(g_pIVideo);
+    }
+    if (pIVFB != 0) {
+        pIVFB->pVTbl->Release(pIVFB);
+    }
     if (pIUart != 0) {
         pIUart->pVTbl->Release(pIUart);
     }
