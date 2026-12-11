@@ -3,7 +3,7 @@
 
 #include <pthread.h>
 #include "IEcoSortAndSearch.h"
-#include "SortState.h"
+
 
 typedef struct ParallelPool ParallelPool;
 typedef struct PoolWorker {

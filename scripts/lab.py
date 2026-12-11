@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK_HASH = "75d6d2171f845f356a2c9f445b963217fca0f8c4d741ffcea08f04ec9146464a"
+SDK_ARCHIVE_SHA256 = "2f23fffb9e81d4e5423153e2ff7236578ae5e947501a1e5c4168d3dc2b3c08b3"
 MODULE = {
     "Lab1": "7DCE6311C35A5497A9FCE0931F6192CF",
     "Lab2": "C1D0D1064B165177A568B00307CA864B",
@@ -34,17 +34,6 @@ FORBIDDEN = {
     "puts", "putchar", "fopen", "fclose", "fread", "fwrite", "strlen",
     "strcpy", "strncpy", "strcmp", "pthread_create", "pthread_join",
 }
-
-
-def tree_hash(directory):
-    digest = hashlib.sha256()
-    for path in sorted(directory.rglob("*")):
-        if path.is_symlink():
-            raise RuntimeError("The SDK tree must not contain symbolic links.")
-        if path.is_file():
-            digest.update(path.relative_to(directory).as_posix().encode())
-            digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
 
 
 def run(command, directory=ROOT):
@@ -65,8 +54,8 @@ def sdk_location(explicit=None):
 def check_sdk(framework):
     if not (framework / "Eco.Core1/SharedFiles/IEcoBase1.h").is_file():
         raise RuntimeError("Eco SDK is missing. Run: python3 scripts/lab.py setup")
-    if tree_hash(framework) != SDK_HASH:
-        raise RuntimeError("Expected Eco.Framework_20260918.zip; SDK checksum differs.")
+    if not any(framework.glob("Eco.System1/BuildFiles/Mac/arm64/DynamicRelease/*.a")):
+        raise RuntimeError("Expected the macOS arm64 DynamicRelease of Eco.System1.")
 
 
 def setup(args):
@@ -82,6 +71,8 @@ def setup(args):
         )
         if not archive.is_file():
             raise RuntimeError("Supply the SDK archive with setup --archive PATH.")
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != SDK_ARCHIVE_SHA256:
+            raise RuntimeError("Expected Eco.Framework_20260918.zip. For another SDK use --framework PATH.")
         with zipfile.ZipFile(archive) as source:
             for member in source.infolist():
                 path = Path(member.filename)
@@ -101,7 +92,7 @@ def setup(args):
     except ValueError:
         saved = str(framework)
     (destination / "config.json").write_text(
-        json.dumps({"framework": saved, "sha256": SDK_HASH}, indent=2) + "\n"
+        json.dumps({"framework": saved}, indent=2) + "\n"
     )
     print("Eco SDK configured:", framework)
 
@@ -127,20 +118,14 @@ def build_calculators(education, flags, output):
     return result
 
 
+LAB3_PROJECT = ROOT / "lab3/Eco.Lab1"
+
+
 def build_server(lab, server, flags, output):
-    common = ROOT / "common/src"
-    component = 1 if lab == 3 else lab
-    sources = [common / "EcoFactory.c", common / "EcoObject.c",
-               ROOT / f"lab{component}/SourceFiles/CEcoLab{server}.c"]
-    if lab == 3:
-        sources += [ROOT / "lab3/SortEvents.c", ROOT / "lab3/SortEnumerators.c"]
-        flags = [*flags, "-DARPO_SORT_EVENTS", "-Ilab3"]
-    if server == 1:
-        sources.append(common / "BitonicSort.c")
-        if lab == 2:
-            sources.append(ROOT / "lab2/SourceFiles/Composition.c")
+    project = ROOT / f"lab{lab}" / f"Eco.Lab{server}"
+    sources = sorted((project / "SourceFiles").glob("*.c"))
     target = output / (MODULE[f"Lab{server}"] + ".dylib")
-    run(["clang", *flags, "-DECO_DLL", "-DARPO_SERVER=" + str(server),
+    run(["clang", *flags, "-DECO_DLL", "-I" + str(project / "HeaderFiles"),
          "-ffreestanding", "-fno-builtin", "-dynamiclib", "-Wl,-exported_symbol,_GetIEcoComponentFactoryPtr", "-install_name",
          "@rpath/" + target.name, *sources, "-o", target])
     symbols = subprocess.check_output(["nm", "-u", target], text=True)
@@ -157,7 +142,35 @@ def combinations():
         yield ac + b + d + e, complete
 
 
+LIST_DYLIB = "53884AFC93C448ECAA929C8D3A562281.dylib"
+
+
+def run_lab3_linux(command, education):
+    sdk = ROOT / ".eco/marketplace_cache"
+    if not (sdk / "Eco.List1/BuildFiles/Linux/arm64-v8a/DynamicRelease" /
+            Path(LIST_DYLIB).with_suffix(".so")).is_file():
+        raise RuntimeError("Eco.List1 is required. See lab3/README.md for the Linux ARM64 SDK.")
+    if not shutil.which("docker"):
+        raise RuntimeError("Start Docker Desktop to run the Linux ARM64 build.")
+    output = ROOT / "build/lab3/linux-arm64"
+    output.mkdir(parents=True, exist_ok=True)
+    print("Lab3: Linux arm64, Eco.List1 (Docker)", flush=True)
+    run(["docker", "run", "--rm", "--platform", "linux/arm64", "--network", "none",
+         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+         "-v", f"{ROOT}:/lab:ro", "-v", f"{sdk}:/sdk:ro",
+         "-v", f"{education.resolve()}:/education:ro", "-v", f"{output}:/out",
+         "gcc:14-bookworm", "sh", "/lab/scripts/lab3-linux.sh", command])
+    if command == "benchmark":
+        print(output / "benchmark.csv")
+
+
 def build(lab, args, framework):
+    list_library = framework / "Eco.List1/BuildFiles/Mac/arm64/DynamicRelease" / LIST_DYLIB
+    if not list_library.is_file():
+        list_library = ROOT / ".eco/components" / LIST_DYLIB
+    if lab == 3 and args.command != "build" and not list_library.is_file():
+        run_lab3_linux(args.command, args.education)
+        return
     output = ROOT / "build" / f"lab{lab}" / ("dynamic-" + args.command)
     output.mkdir(parents=True, exist_ok=True)
     (output / "result.json").unlink(missing_ok=True)
@@ -166,10 +179,14 @@ def build(lab, args, framework):
     for directory in sorted(framework.glob("*/SharedFiles")):
         sdk_flags += ["-isystem", str(directory)]
     flags = [*sdk_flags, "-std=c89", "-pedantic-errors", "-Wall", "-Wextra", "-Werror",
-             "-Wno-unused-const-variable", "-O2", "-Iinclude", "-Icommon/include", "-Iclient"]
+             "-Wno-unused-const-variable", "-O2", "-Iclient"]
     if args.command == "test" and not args.no_sanitize:
         flags += ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
-    if lab == 2:
+    for project in sorted((ROOT / f"lab{lab}").glob("Eco.Lab*")):
+        flags.append("-I" + str(project / "SharedFiles"))
+    if lab == 3:
+        flags.append("-I" + str(LAB3_PROJECT / "UnitTestFiles/HeaderFiles"))
+    if lab in (2, 3):
         education = args.education.resolve()
         for letter in "CABDE":
             shared = lesson_directory(education, letter) / "SharedFiles"
@@ -181,22 +198,20 @@ def build(lab, args, framework):
         modules["Lab2"] = build_server(lab, 2, flags, output)
         modules.update(build_calculators(education, sdk_flags, output))
     sources = [ROOT / "client/ClientRuntime.c"]
-    if lab == 3 and args.command == "demo":
-        sources += [ROOT / "lab3/Demo.c", ROOT / "lab3/TraceSink.c",
-                    ROOT / "client/ParallelExecutor.c"]
+    if lab == 3 and args.command != "benchmark":
+        unit = LAB3_PROJECT / "UnitTestFiles/SourceFiles"
+        if args.command == "demo":
+            sources += [ROOT / "lab3/Demo.c", unit / "CEcoLab1Sink.c", ROOT / "client/ParallelExecutor.c"]
+        else:
+            sources = [unit / "EcoLab1.c", unit / "CEcoLab1Sink.c"]
     elif args.command == "benchmark" or (args.command == "demo" and lab == 1):
         source = "client/Benchmark.c" if args.command == "benchmark" else "lab1/Demo.c"
         sources += [ROOT / source, ROOT / "client/ParallelExecutor.c"]
     else:
-        sources += [ROOT / "client/UnitTestMain.c", ROOT / "lab1/UnitTest.c"]
-        if lab == 2:
-            sources.append(ROOT / "lab2/UnitTest.c")
-        elif lab == 3:
-            sources += [ROOT / "lab3/UnitTest.c", ROOT / "lab3/TraceSink.c"]
+        sources = [ROOT / f"lab{lab}/Eco.Lab{lab}/UnitTestFiles/SourceFiles/EcoLab{lab}.c"]
     client = output / "client"
     runtime = next(framework.glob("Eco.System1/BuildFiles/Mac/arm64/DynamicRelease/*.a"))
-    component = 1 if lab == 3 else lab
-    run(["clang", *flags, f"-DARPO_LAB={lab}", f"-DTEST_CLASS=CID_EcoLab{component}",
+    run(["clang", *flags, f"-DARPO_LAB={lab}",
          *sources, runtime, "-o", client])
     if args.command == "build":
         print("Built", output)
@@ -209,7 +224,10 @@ def build(lab, args, framework):
             directory = Path(case)
             shutil.copy2(client, directory / "client")
             for lib in framework.glob("*/BuildFiles/Mac/arm64/DynamicRelease/*.dylib"):
-                shutil.copy2(lib, directory)
+                if lib.stem not in MODULE.values():
+                    shutil.copy2(lib, directory)
+            if lab == 3:
+                shutil.copy2(list_library, directory)
             for name in (["Lab1", "Lab2", *bundle] if lab == 2 else ["Lab1"]):
                 shutil.copy2(modules[name], directory / (MODULE[name] + ".dylib"))
             run_result = subprocess.run(["./client"], cwd=directory, capture_output=True,

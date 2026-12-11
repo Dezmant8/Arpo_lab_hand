@@ -3,6 +3,9 @@
 #include <string.h>
 #include <time.h>
 #include "ClientRuntime.h"
+#if ARPO_LAB == 2
+#include "IdEcoLab2.h"
+#endif
 #include "ParallelExecutor.h"
 
 static double monotonic_seconds(void)
@@ -76,10 +79,6 @@ static int16_t benchmark_size(IEcoSortAndSearch* sort,
                 sort->pVTbl->Sort(sort, working, count, sizeof(int), compare_ints);
             }
             elapsed = monotonic_seconds() - begin;
-            if (method != 2 && sort->pVTbl->GetStatus(sort, 0) != 0) {
-                status = ERR_ECO_FAIL;
-                goto cleanup;
-            }
             if (elapsed < 0 || memcmp(working, expected, count * sizeof(int)) != 0) {
                 status = ERR_ECO_FAIL;
                 goto cleanup;

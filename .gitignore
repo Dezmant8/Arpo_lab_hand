@@ -6,3 +6,6 @@ __pycache__/
 /docs/
 /reports/
 /verification/
+BuildFiles/
+*.o
+*.obj

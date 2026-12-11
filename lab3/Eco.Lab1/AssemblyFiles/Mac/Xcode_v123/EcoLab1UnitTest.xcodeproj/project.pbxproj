@@ -1,0 +1,480 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 50;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01C7120F27F20FD800AE9906 /* EcoLab1.c in Sources */ = {isa = PBXBuildFile; fileRef = 01C7120D27F20FD800AE9906 /* EcoLab1.c */; };
+		EC0A6189B48ADCBFB6326FE4 /* CEcoLab1Sink.c */ = {
+			isa = PBXBuildFile;
+			fileRef = 0F59B29F9412E17B43415E53 /* CEcoLab1Sink.c */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		01C711F327F20D7900AE9906 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		01C711F527F20D7900AE9906 /* Static */ = {
+			isa = PBXFileReference;
+			path = Static;
+			includeInIndex = 0;
+			explicitFileType = compiled.mach-o.executable;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		01C7120D27F20FD800AE9906 /* EcoLab1.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = EcoLab1.c; path = ../../../UnitTestFiles/SourceFiles/EcoLab1.c; sourceTree = "<group>"; };
+		0F59B29F9412E17B43415E53 /* CEcoLab1Sink.c */ = {
+			isa = PBXFileReference;
+			path = ../../../UnitTestFiles/SourceFiles/CEcoLab1Sink.c;
+			name = CEcoLab1Sink.c;
+			lastKnownFileType = sourcecode.c.c;
+			sourceTree = SOURCE_ROOT;
+		};
+		582B9F1CDA10FBA1D9962680 /* IEcoLab1Events.h */ = {
+			isa = PBXFileReference;
+			path = ../../../SharedFiles/IEcoLab1Events.h;
+			name = IEcoLab1Events.h;
+			lastKnownFileType = sourcecode.c.h;
+			sourceTree = SOURCE_ROOT;
+		};
+		985DD1546860B8BF65757A26 /* IEcoSortAndSearch.h */ = {
+			isa = PBXFileReference;
+			path = ../../../SharedFiles/IEcoSortAndSearch.h;
+			name = IEcoSortAndSearch.h;
+			lastKnownFileType = sourcecode.c.h;
+			sourceTree = SOURCE_ROOT;
+		};
+		AB23F6316121FEF37E91F72B /* CEcoLab1Sink.h */ = {
+			isa = PBXFileReference;
+			path = ../../../UnitTestFiles/HeaderFiles/CEcoLab1Sink.h;
+			name = CEcoLab1Sink.h;
+			lastKnownFileType = sourcecode.c.h;
+			sourceTree = SOURCE_ROOT;
+		};
+		F14136CB518C290FCC26C3BC /* IdEcoLab1.h */ = {
+			isa = PBXFileReference;
+			path = ../../../SharedFiles/IdEcoLab1.h;
+			name = IdEcoLab1.h;
+			lastKnownFileType = sourcecode.c.h;
+			sourceTree = SOURCE_ROOT;
+		};
+		F9CBB30F279E927EBADF42C4 /* EcoLab1.xcodeproj */ = {
+			isa = PBXFileReference;
+			path = EcoLab1.xcodeproj;
+			name = EcoLab1.xcodeproj;
+			lastKnownFileType = wrapper.pb-project;
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		01C711F227F20D7900AE9906 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01C711EC27F20D7900AE9906 = {
+			isa = PBXGroup;
+			sourceTree = "<group>";
+			children = (
+				01C7120B27F20F9400AE9906 /* Header Files */,
+				01C7120A27F20F8900AE9906 /* Shared Files */,
+				01C7120927F20F7F00AE9906 /* Source Files */,
+				01C711F627F20D7900AE9906 /* Products */,
+				01C7120027F20DF700AE9906 /* Frameworks */,
+				F9CBB30F279E927EBADF42C4 /* EcoLab1.xcodeproj */,
+			);
+		};
+		01C711F627F20D7900AE9906 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				01C711F527F20D7900AE9906 /* Static */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		01C7120027F20DF700AE9906 /* Frameworks */ = {
+			isa = PBXGroup;
+			name = Frameworks;
+			children = (
+			);
+			sourceTree = "<group>";
+		};
+		01C7120927F20F7F00AE9906 /* Source Files */ = {
+			isa = PBXGroup;
+			name = "Source Files";
+			children = (
+				01C7120D27F20FD800AE9906 /* EcoLab1.c */,
+				0F59B29F9412E17B43415E53 /* CEcoLab1Sink.c */,
+			);
+			sourceTree = "<group>";
+		};
+		01C7120A27F20F8900AE9906 /* Shared Files */ = {
+			isa = PBXGroup;
+			name = "Shared Files";
+			children = (
+				582B9F1CDA10FBA1D9962680 /* IEcoLab1Events.h */,
+				985DD1546860B8BF65757A26 /* IEcoSortAndSearch.h */,
+				F14136CB518C290FCC26C3BC /* IdEcoLab1.h */,
+			);
+			sourceTree = "<group>";
+		};
+		01C7120B27F20F9400AE9906 /* Header Files */ = {
+			isa = PBXGroup;
+			name = "Header Files";
+			children = (
+				AB23F6316121FEF37E91F72B /* CEcoLab1Sink.h */,
+			);
+			sourceTree = "<group>";
+		};
+		AEBFBAFAF352DD4CD5BACCBB /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			children = (
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01C711F427F20D7900AE9906 /* Static */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01C711FC27F20D7900AE9906;
+			productReference = 01C711F527F20D7900AE9906 /* Static */;
+			productType = com.apple.product-type.tool;
+			productName = EcoLab1UnitTest;
+			buildPhases = (
+				01C711F127F20D7900AE9906,
+				01C711F227F20D7900AE9906,
+				01C711F327F20D7900AE9906,
+				2E3BC6D0E095359F8EFE6120 /* Copy Eco components */,
+			);
+			dependencies = (
+				4C30279FDE67CF1B969BB43A /* Dynamic */,
+			);
+			name = Static;
+			buildRules = (
+			);
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		01C711ED27F20D7900AE9906 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 01C711F027F20D7900AE9906;
+			targets = (
+				01C711F427F20D7900AE9906 /* Static */,
+			);
+			developmentRegion = en;
+			knownRegions = (
+				en,
+				Base,
+			);
+			compatibilityVersion = "Xcode 9.3";
+			productRefGroup = 01C711F627F20D7900AE9906 /* Products */;
+			projectDirPath = "";
+			attributes = {
+				LastUpgradeCheck = 1230;
+				TargetAttributes = {
+					01C711F427F20D7900AE9906 = {
+						CreatedOnToolsVersion = 12.3;
+					};
+				};
+			};
+			hasScannedForEncodings = 0;
+			projectRoot = "";
+			mainGroup = 01C711EC27F20D7900AE9906;
+			projectReferences = (
+				{
+					ProjectRef = F9CBB30F279E927EBADF42C4 /* EcoLab1.xcodeproj */;
+					ProductGroup = AEBFBAFAF352DD4CD5BACCBB /* Products */;
+				},
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		01C711F127F20D7900AE9906 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01C7120F27F20FD800AE9906 /* EcoLab1.c */,
+				EC0A6189B48ADCBFB6326FE4 /* CEcoLab1Sink.c */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		01C711FA27F20D7900AE9906 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COPY_PHASE_STRIP = NO;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_COMMA = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				CLANG_WARN_INT_CONVERSION = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				SDKROOT = macosx;
+				CLANG_WARN_EMPTY_BODY = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_C_LANGUAGE_STANDARD = c89;
+				CLANG_ENABLE_MODULES = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_TESTABILITY = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../../../SharedFiles",
+					"$(SRCROOT)/../../../HeaderFiles",
+					"$(SRCROOT)/../../../UnitTestFiles/HeaderFiles",
+				);
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				GCC_DYNAMIC_NO_PIC = NO;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					ECO_APPLE,
+					ECO_MAC,
+					ECO_AARCH64,
+					UGUID_UTILITY,
+				);
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				SYSTEM_HEADER_SEARCH_PATHS = (
+					"$(ECO_FRAMEWORK)/Eco.Core1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.InterfaceBus1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson05/Eco.CalculatorC/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson02/Eco.CalculatorA/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson03/Eco.CalculatorB/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson06/Eco.CalculatorD/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson07/Eco.CalculatorE/SharedFiles",
+				);
+				ARCHS = arm64;
+				ECO_EDUCATION = "$(SRCROOT)/../../../../../.eco/Eco.Education";
+				CODE_SIGNING_ALLOWED = NO;
+				CONFIGURATION_BUILD_DIR = "$(SRCROOT)/../../../../../build/lab3/xcode/$(CONFIGURATION)";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ECO_FRAMEWORK = "$(SRCROOT)/../../../../../.eco/Eco.Framework";
+			};
+			name = Debug;
+		};
+		01C711FB27F20D7900AE9906 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_CXX_LIBRARY = "libc++";
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				SDKROOT = macosx;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					ECO_APPLE,
+					ECO_MAC,
+					ECO_AARCH64,
+					UGUID_UTILITY,
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				CLANG_WARN_COMMA = YES;
+				GCC_C_LANGUAGE_STANDARD = c89;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				COPY_PHASE_STRIP = NO;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../../../SharedFiles",
+					"$(SRCROOT)/../../../HeaderFiles",
+					"$(SRCROOT)/../../../UnitTestFiles/HeaderFiles",
+				);
+				MTL_ENABLE_DEBUG_INFO = NO;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				MTL_FAST_MATH = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				SYSTEM_HEADER_SEARCH_PATHS = (
+					"$(ECO_FRAMEWORK)/Eco.Core1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.InterfaceBus1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson05/Eco.CalculatorC/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson02/Eco.CalculatorA/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson03/Eco.CalculatorB/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson06/Eco.CalculatorD/SharedFiles",
+					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson07/Eco.CalculatorE/SharedFiles",
+				);
+				ARCHS = arm64;
+				ECO_EDUCATION = "$(SRCROOT)/../../../../../.eco/Eco.Education";
+				CODE_SIGNING_ALLOWED = NO;
+				CONFIGURATION_BUILD_DIR = "$(SRCROOT)/../../../../../build/lab3/xcode/$(CONFIGURATION)";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ECO_FRAMEWORK = "$(SRCROOT)/../../../../../.eco/Eco.Framework";
+			};
+			name = Release;
+		};
+		01C711FD27F20D7900AE9906 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				OTHER_LDFLAGS = (
+					"$(ECO_FRAMEWORK)/Eco.System1/BuildFiles/Mac/arm64/DynamicRelease/lib00000000000000000000000053595333.a",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+				);
+			};
+			name = Debug;
+		};
+		01C711FE27F20D7900AE9906 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				OTHER_LDFLAGS = (
+					"$(ECO_FRAMEWORK)/Eco.System1/BuildFiles/Mac/arm64/DynamicRelease/lib00000000000000000000000053595333.a",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+				);
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		01C711F027F20D7900AE9906 /* Build configuration list for PBXProject "EcoLab1UnitTest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01C711FA27F20D7900AE9906 /* Debug */,
+				01C711FB27F20D7900AE9906 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		01C711FC27F20D7900AE9906 /* Build configuration list for PBXNativeTarget "Static" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01C711FD27F20D7900AE9906 /* Debug */,
+				01C711FE27F20D7900AE9906 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+/* Begin PBXContainerItemProxy section */
+		6E4BCE56F31BCEB57F151324 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F9CBB30F279E927EBADF42C4 /* EcoLab1.xcodeproj */;
+			remoteGlobalIDString = 01138ACB27F1BDD300734060;
+			remoteInfo = Dynamic;
+			proxyType = 1;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		2E3BC6D0E095359F8EFE6120 /* Copy Eco components */ = {
+			isa = PBXShellScriptBuildPhase;
+			inputPaths = (
+			);
+			shellPath = /bin/sh;
+			buildActionMask = 2147483647;
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellScript = "set -eu\nfor file in \"$ECO_FRAMEWORK\"/*/BuildFiles/Mac/arm64/DynamicRelease/*.dylib; do cp -f \"$file\" \"$BUILT_PRODUCTS_DIR/\"; done\nextra=\"$SRCROOT/../../../../../.eco/components/53884AFC93C448ECAA929C8D3A562281.dylib\"\nif [ -f \"$extra\" ]; then cp -f \"$extra\" \"$BUILT_PRODUCTS_DIR/\"; fi\n";
+			files = (
+			);
+			name = "Copy Eco components";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4C30279FDE67CF1B969BB43A /* Dynamic */ = {
+			isa = PBXTargetDependency;
+			name = Dynamic;
+			targetProxy = 6E4BCE56F31BCEB57F151324;
+		};
+/* End PBXTargetDependency section */
+
+	};
+	rootObject = 01C711ED27F20D7900AE9906 /* Project object */;
+}

@@ -3,7 +3,7 @@
 
 #include "IEcoSystem1.h"
 #include "IEcoInterfaceBus1.h"
-#include "LabIds.h"
+#include "IdEcoLab1.h"
 
 typedef struct ClientRuntime {
     IEcoSystem1* system;
@@ -12,6 +12,6 @@ typedef struct ClientRuntime {
 
 int16_t client_open(IEcoUnknown* system, ClientRuntime* runtime);
 void client_close(ClientRuntime* runtime);
-int compare_ints(const void* left, const void* right);
+int ECOCDECLMETHOD compare_ints(const void* left, const void* right);
 
 #endif
