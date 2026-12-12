@@ -4,23 +4,30 @@
 #include "CEcoLab1ConnectionPoint.h"
 #include "CEcoLab1EnumConnections.h"
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_QueryInterface(IEcoConnectionPoint* me,
-    const UGUID* riid, void** ppv)
-{
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_QueryInterface(struct IEcoConnectionPoint* me, const UGUID* riid, void** ppv) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
 
     if (ppv == 0) return ERR_ECO_POINTER;
     *ppv = 0;
     if (me == 0 || riid == 0) return ERR_ECO_POINTER;
     if (pCMe->m_pICPC == 0) return ERR_ECO_FAIL;
-    if (IsEqualUGUID(riid, &IID_IEcoUnknown)) *ppv = &pCMe->identity;
-    else if (IsEqualUGUID(riid, &IID_IEcoConnectionPoint)) *ppv = me;
-    else return ERR_ECO_NOINTERFACE;
-    me->pVTbl->AddRef(me);
+
+    if ( IsEqualUGUID(riid, &IID_IEcoConnectionPoint) ) {
+        *ppv = &pCMe->m_pVTblICP;
+        pCMe->m_pVTblICP->AddRef((IEcoConnectionPoint*)pCMe);
+    }
+    else if ( IsEqualUGUID(riid, &IID_IEcoUnknown) ) {
+        *ppv = &pCMe->identity;
+        pCMe->m_pVTblICP->AddRef((IEcoConnectionPoint*)pCMe);
+    }
+    else {
+        return ERR_ECO_NOINTERFACE;
+    }
+
     return ERR_ECO_SUCCESS;
 }
 
-static uint32_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_AddRef(IEcoConnectionPointPtr_t me) {
+static uint32_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_AddRef(struct IEcoConnectionPoint* me) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
 
     if (me == 0 || pCMe->m_pICPC == 0) {
@@ -29,7 +36,7 @@ static uint32_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_AddRef(IEcoConnec
     return pCMe->m_pICPC->pVTbl->AddRef(pCMe->m_pICPC);
 }
 
-static uint32_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Release(IEcoConnectionPointPtr_t me) {
+static uint32_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Release(struct IEcoConnectionPoint* me) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
 
     if (me == 0 || pCMe->m_pICPC == 0) {
@@ -60,7 +67,7 @@ static uint32_t ECOCALLMETHOD unknown_release(IEcoUnknown* me)
 
 static IEcoUnknownVTbl unknown_table = {unknown_query, unknown_addref, unknown_release};
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionInterface(IEcoConnectionPointPtr_t me, UGUID* pIID) {
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionInterface(struct IEcoConnectionPoint* me, UGUID* pIID) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
 
     if (me == 0 || pIID == 0) {
@@ -70,7 +77,7 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionInter
     return ERR_ECO_SUCCESS;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionPointContainer(IEcoConnectionPointPtr_t me, IEcoConnectionPointContainerPtr_t* ppICPC) {
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionPointContainer(struct IEcoConnectionPoint* me, struct IEcoConnectionPointContainer** ppICPC) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
 
     if (ppICPC != 0) *ppICPC = 0;
@@ -83,7 +90,7 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_GetConnectionPoint
     return ERR_ECO_SUCCESS;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Advise(IEcoConnectionPointPtr_t me, IEcoUnknownPtr_t pUnkSink, uint32_t* pcCookie) {
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Advise(struct IEcoConnectionPoint* me, struct IEcoUnknown* pUnkSink, uint32_t* pcCookie) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
     EcoConnectionData* pCD;
     IEcoLab1Events* pIEvents = 0;
@@ -125,31 +132,32 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Advise(IEcoConnect
     return result;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Unadvise(IEcoConnectionPointPtr_t me, uint32_t cCookie) {
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_Unadvise(struct IEcoConnectionPoint* me, uint32_t cCookie) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
-    EcoConnectionData* pCD;
-    IEcoUnknown* pUnk;
-    uint32_t count;
-    uint32_t index;
+    EcoConnectionData* pCD = 0;
+    IEcoUnknown* pSink = 0;
+    uint32_t indx = 0;
+    uint32_t count = 0;
 
     if (me == 0) return ERR_ECO_POINTER;
     if (pCMe->m_pICPC == 0) return ERR_ECO_FAIL;
     if (cCookie == 0) return ERR_ECO_INVALIDARG;
+
     count = pCMe->m_pSinkList->pVTbl->Count(pCMe->m_pSinkList);
-    for (index = 0; index < count; index++) {
-        pCD = (EcoConnectionData*)pCMe->m_pSinkList->pVTbl->Item(pCMe->m_pSinkList, index);
+    for (indx = 0; indx < count; indx++) {
+        pCD = (EcoConnectionData*)pCMe->m_pSinkList->pVTbl->Item(pCMe->m_pSinkList, indx);
         if (pCD->cCookie == cCookie) {
-            pUnk = pCD->pUnk;
-            pCMe->m_pSinkList->pVTbl->RemoveAt(pCMe->m_pSinkList, index);
+            pSink = pCD->pUnk;
+            pCMe->m_pSinkList->pVTbl->RemoveAt(pCMe->m_pSinkList, indx);
             pCMe->m_pIMem->pVTbl->Free(pCMe->m_pIMem, pCD);
-            pUnk->pVTbl->Release(pUnk);
+            pSink->pVTbl->Release(pSink);
             return ERR_ECO_SUCCESS;
         }
     }
     return ERR_ECO_VALUE_NOT_FOUND;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_EnumConnections(IEcoConnectionPointPtr_t me, IEcoEnumConnectionsPtr_t* ppEnum) {
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_EnumConnections(struct IEcoConnectionPoint* me, struct IEcoEnumConnections** ppEnum) {
     CEcoLab1_1F6192CFConnectionPoint* pCMe = (CEcoLab1_1F6192CFConnectionPoint*)me;
     CEcoLab1_1F6192CFEnumConnections* pCObj;
     uint32_t cookie;
@@ -176,6 +184,7 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFConnectionPoint_EnumConnections(IE
         if (result == 0 && cookie != pCMe->m_cNextCookie) result = ERR_ECO_FAIL;
         me->pVTbl->Release(me);
     }
+    if (pIUnkSystem != 0) pIUnkSystem->pVTbl->Release(pIUnkSystem);
     if (result != 0) {
         pCObj->Delete(pCObj);
         return result;
@@ -204,7 +213,7 @@ static int16_t ECOCALLMETHOD initCEcoLab1_1F6192CFConnectionPoint(CEcoLab1_1F619
     return ERR_ECO_SUCCESS;
 }
 
-static int16_t ECOCALLMETHOD createCEcoLab1_1F6192CFConnectionPoint(CEcoLab1_1F6192CFConnectionPointPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem) {
+static int16_t ECOCALLMETHOD createCEcoLab1_1F6192CFConnectionPoint(CEcoLab1_1F6192CFConnectionPointPtr_t pCMe, IEcoUnknown* pIUnkSystem) {
     if (pCMe == 0 || pIUnkSystem == 0) return ERR_ECO_POINTER;
     return ERR_ECO_SUCCESS;
 }

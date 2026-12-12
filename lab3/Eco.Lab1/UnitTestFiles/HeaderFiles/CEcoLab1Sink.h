@@ -6,22 +6,15 @@
 #include "ErrEcoCodes.h"
 #include "IEcoMemoryAllocator1.h"
 
-#define ECOLAB1_SINK_MAX_SOURCES 2
-
 typedef struct CEcoLab1Sink {
     IEcoLab1VTblEvents* m_pVTblIEcoLab1Events;
-    int16_t (ECOCALLMETHOD *Advise)(struct CEcoLab1Sink* me, IEcoSortAndSearch* pIEcoSortAndSearch);
-    int16_t (ECOCALLMETHOD *Unadvise)(struct CEcoLab1Sink* me, IEcoSortAndSearch* pIEcoSortAndSearch);
+    int16_t (ECOCALLMETHOD *Advise)(struct CEcoLab1Sink* me, IEcoSortAndSearch* pIEcoLab1);
+    int16_t (ECOCALLMETHOD *Unadvise)(struct CEcoLab1Sink* me, IEcoSortAndSearch* pIEcoLab1);
     uint32_t m_cRef;
-    uint32_t m_cCookie[ECOLAB1_SINK_MAX_SOURCES];
+    uint32_t m_cCookie;
     IEcoMemoryAllocator1* m_pIMem;
     IEcoUnknown unknown;
-    IEcoUnknown* m_pISource[ECOLAB1_SINK_MAX_SOURCES];
-    const char* m_Name;
-    unsigned m_cStarted;
-    unsigned m_cSteps;
-    unsigned m_cFinished;
-    int16_t m_LastStatus;
+    uint32_t m_iStep;
 } CEcoLab1Sink, *CEcoLab1SinkPtr;
 
 int16_t ECOCALLMETHOD createCEcoLab1Sink(IEcoMemoryAllocator1* pIMem, IEcoLab1Events** ppIEcoLab1Events);

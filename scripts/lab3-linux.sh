@@ -7,7 +7,7 @@ cd /lab/lab3/Eco.Lab1
 cp -R HeaderFiles SharedFiles SourceFiles UnitTestFiles /tmp/lab3/Eco.Lab1/
 cp -R AssemblyFiles/Linux /tmp/lab3/Eco.Lab1/AssemblyFiles/
 cd /tmp/lab3/Eco.Lab1/AssemblyFiles/Linux/gcc_v132
-export ECO_FRAMEWORK=/sdk ECO_EDUCATION=/education
+export ECO_FRAMEWORK=/sdk
 build() {
     make -s TARGET=0 ARCH=aarch64 ARCH_TARGET=arm64-v8a OUT_DIR=/out "$@"
 }

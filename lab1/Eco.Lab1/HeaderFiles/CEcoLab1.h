@@ -11,13 +11,13 @@ typedef struct CEcoLab1_1F6192CF* CEcoLab1_1F6192CFPtr_t;
 
 typedef struct CEcoLab1_1F6192CF {
     IEcoSortAndSearchVTbl* m_pVTblIEcoSortAndSearch;
-    IEcoUnknownVTbl* m_pVTblINondelegatingUnk;
     int16_t (ECOCALLMETHOD *Init)(CEcoLab1_1F6192CFPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem);
     int16_t (ECOCALLMETHOD *Create)(CEcoLab1_1F6192CFPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem, IEcoUnknownPtr_t pIUnkOuter);
     void (ECOCALLMETHOD *Delete)(CEcoLab1_1F6192CFPtr_t pCMe);
     uint32_t m_cRef;
     IEcoMemoryAllocator1* m_pIMem;
     IEcoSystem1* m_pISys;
+    IEcoUnknownVTbl* m_pVTblINondelegatingUnk;
     SortState state;
 } CEcoLab1_1F6192CF;
 

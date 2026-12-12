@@ -62,7 +62,7 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFFactory_Alloc( struct IEcoComponen
     if (ppv == 0) return ERR_ECO_POINTER;
     *ppv = 0;
     if (me == 0 || pISystem == 0 || riid == 0) return ERR_ECO_POINTER;
-    if (pIUnknownOuter != 0 && !IsEqualUGUID(riid, &IID_IEcoUnknown)) return ERR_ECO_NOAGGREGATION;
+    if (pIUnknownOuter != 0) return ERR_ECO_NOAGGREGATION;
     result = pISystem->pVTbl->QueryInterface(pISystem, &GID_IEcoSystem, (void**)&pISys);
     if (result != 0) goto cleanup;
     if (pISys == 0) {

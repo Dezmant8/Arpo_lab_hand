@@ -1,24 +1,26 @@
 # Лабораторная работа 3. События битонной сортировки
 
-**Основная реализация для проверки — [Eco.Lab1](Eco.Lab1/SourceFiles/CEcoLab1.c).** Компонент сохраняет CID и интерфейс сортировки предыдущих работ. В контейнере точек подключения появился исходящий интерфейс с тремя событиями. В агрегированной конфигурации клиент получает контейнер от внешнего `Eco.Lab2`.
+Один экземпляр [Eco.Lab1](Eco.Lab1/SourceFiles/CEcoLab1.c) уведомляет два приёмника. В основе — сортировка из первой работы и проект Eco Wizard 0.2.2 с точками подключения. CID компонента и интерфейс сортировки сохранены.
 
-| Что открыть | Что проверить |
+## Что проверить
+
+| Файл | Назначение |
 |---|---|
-| [Клиент UnitTest](Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c) | В `EcoMain` клиент получает два сортировщика через шину и вызывает `Advise` у каждого из двух приёмников для каждого сортировщика. `check_sort` сортирует пару чисел и проверяет результат. После каждого запуска клиент проверяет счётчики событий, затем снимает четыре подписки. |
-| [Приёмник UnitTest](Eco.Lab1/UnitTestFiles/SourceFiles/CEcoLab1Sink.c) | В [структуре приёмника](Eco.Lab1/UnitTestFiles/HeaderFiles/CEcoLab1Sink.h) находятся таблица событий и методы `Advise` и `Unadvise`. Приёмник хранит отдельный cookie и ссылку на управляющий `IEcoUnknown` каждого из двух источников. Перед освобождением объектов клиент снимает подписки. |
-| [Сортирующая сеть](Eco.Lab1/SourceFiles/BitonicSort.c) | После всех сравнений этапа `run_network` вызывает `Fire_OnSortStage`. При параллельном запуске рабочие потоки к этому моменту закончили этап. |
-| [Компонент](Eco.Lab1/SourceFiles/CEcoLab1.c) и [интерфейс событий](Eco.Lab1/SharedFiles/IEcoLab1Events.h) | `Fire_OnSortBegin`, `Fire_OnSortStage` и `Fire_OnSortEnd` вызывают метод каждого подписанного приёмника. |
-| [Точка подключения](Eco.Lab1/SourceFiles/CEcoLab1ConnectionPoint.c), [перечислитель точек](Eco.Lab1/SourceFiles/CEcoLab1EnumConnectionPoints.c), [перечислитель подписок](Eco.Lab1/SourceFiles/CEcoLab1EnumConnections.c) | Подписка, снятие подписки и время жизни выданных интерфейсов. |
-| [Фабрика](Eco.Lab1/SourceFiles/CEcoLab1Factory.c) и [структура экземпляра](Eco.Lab1/HeaderFiles/CEcoLab1.h) | Фабрика получает аллокатор у шины, копирует прототип, вызывает `Create` и `Init`, затем запрашивает интерфейс по IID. |
-| [Демонстрация](Demo.c) | Два сортировщика и два приёмника. Первый источник работает в одном потоке, второй — в четырёх. Проверяются итоговые массивы и число событий у каждого приёмника после каждого запуска. |
+| [EcoLab1.c](Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c) | Клиент запрашивает один сортировщик через шину, подключает два приёмника и сортирует массив `[3, 1, 4, 2]`. Проверяет результат и три шага у каждого приёмника. |
+| [CEcoLab1Sink.c](Eco.Lab1/UnitTestFiles/SourceFiles/CEcoLab1Sink.c) | Приёмник находит точку через контейнер, сохраняет номер подписки в `m_cCookie` и передаёт его в `Unadvise`. |
+| [IEcoLab1Events.h](Eco.Lab1/SharedFiles/IEcoLab1Events.h) и [CEcoLab1.c](Eco.Lab1/SourceFiles/CEcoLab1.c) | События `OnSortBegin`, `OnSortStage` и `OnSortEnd`. Начало и завершение вызываются в `Sort`. |
+| [BitonicSort.c](Eco.Lab1/SourceFiles/BitonicSort.c) | В `run_network` после завершения всех сравнений этапа вызывается `Fire_OnSortStage`. |
+| [Точка подключения](Eco.Lab1/SourceFiles/CEcoLab1ConnectionPoint.c), [перечислитель точек](Eco.Lab1/SourceFiles/CEcoLab1EnumConnectionPoints.c), [перечислитель подписок](Eco.Lab1/SourceFiles/CEcoLab1EnumConnections.c) | Создание и снятие подписок, перечисление текущих подключений. |
+| [Фабрика](Eco.Lab1/SourceFiles/CEcoLab1Factory.c) и [структура экземпляра](Eco.Lab1/HeaderFiles/CEcoLab1.h) | Копирование прототипа, вызовы `Create`, `Init` и запрос интерфейса по IID. |
+| [Demo.c](Demo.c) | Сортировка на четырёх потоках. Сначала оба приёмника видят шесть этапов. После отключения первого только второй видит следующую сортировку из трёх этапов. |
 
 ## Запуск
 
-На Mac с Apple Silicon подключите Eco.Framework и Eco.Education по [общей инструкции](../README.md). Для подписок нужен готовый компонент Eco.List1. В проверенной локальной копии SDK для macOS доступны только заголовки Eco.List1. Исполняемая библиотека для Linux arm64 входит в [поставку Eco v0.1.7](https://github.com/peerf-eco/eco-harness-releases/releases/tag/v0.1.7).
+На Mac с Apple Silicon подключите Eco.Framework по [общей инструкции](../README.md). Для подписок нужен готовый компонент Eco.List1. В проверенной локальной копии SDK для macOS доступны только заголовки Eco.List1. Исполняемая библиотека для Linux arm64 входит в [поставку Eco v0.1.7](https://github.com/peerf-eco/eco-harness-releases/releases/tag/v0.1.7).
 
-Для нативной сборки на Mac выполните `python3 scripts/lab.py build --lab 3`. При наличии динамического Eco.List1 в каталоге `Eco.List1/BuildFiles/Mac/arm64/DynamicRelease` нативный запуск использует библиотеку SDK. Отдельно полученную библиотеку можно положить в `.eco/components/53884AFC93C448ECAA929C8D3A562281.dylib`. Скрипт и схема `Static` в [проекте Xcode](Eco.Lab1/AssemblyFiles/Mac/Xcode_v123/EcoLab1UnitTest.xcodeproj) подхватывают его из этого каталога. В Xcode задайте `ECO_FRAMEWORK` и `ECO_EDUCATION`, если материалы лежат вне стандартных путей.
+Для нативной сборки на Mac выполните `python3 scripts/lab.py build --lab 3`. При наличии динамического Eco.List1 в каталоге `Eco.List1/BuildFiles/Mac/arm64/DynamicRelease` нативный запуск использует библиотеку SDK. Отдельно полученную библиотеку можно положить в `.eco/components/53884AFC93C448ECAA929C8D3A562281.dylib`. Скрипт и схема `Static` в [проекте Xcode](Eco.Lab1/AssemblyFiles/Mac/Xcode_v123/EcoLab1UnitTest.xcodeproj) подхватывают его из этого каталога. Путь к SDK в Xcode задаётся через `ECO_FRAMEWORK`.
 
-При наличии библиотеки macOS выполните команды из корня проекта.
+Команды из корня проекта для обоих вариантов запуска приведены ниже.
 
 ```sh
 python3 scripts/lab.py test --lab 3
@@ -37,16 +39,10 @@ echo '4c15a9548d94f19362614602bf1a864152aca5dc3ad4bc1c1155d68d9f42d143  .eco/mar
 docker pull --platform linux/arm64 gcc:14-bookworm
 ```
 
-Затем выполните те же команды `test`, `demo` и `benchmark`. В варианте с Docker скрипт запускает [Makefile](Eco.Lab1/AssemblyFiles/Linux/gcc_v132/Makefile) в Linux arm64. Оба приёмника (`Receiver-1` и `Receiver-2`) при каждой из двух сортировок выводят `begin (2 elements)`, `span=2 stride=1: 1 0` и `end (0)`. Числа после двоеточия — исходные индексы. В демонстрации точка обозначает служебную позицию. Замеры сохраняются в `build/lab3/linux-arm64/benchmark.csv`.
-
-На Linux arm64 и x86-64 выполнены UnitTest и демонстрация. На macOS arm64 собраны компонент и клиент. Для запуска нужен Eco.List1 под macOS. Для Windows x86 и x64 собраны DLL и проверен экспорт фабрики. Для запуска клиента нужен компоновщик, совместимый с библиотекой Eco.System1 из Visual C++ 2010. Для EcoOS AArch64 собрана статическая библиотека. Для запуска событий на EcoOS нужен образ с Eco.System1 и Eco.List1, а также вывод через консоль образа. Доступный компилятор для EcoOS останавливается на `<stdio.h>` в приёмнике UnitTest.
+Затем выполните те же команды `test`, `demo` и `benchmark`. В варианте с Docker скрипт запускает [Makefile](Eco.Lab1/AssemblyFiles/Linux/gcc_v132/Makefile) в Linux arm64. В UnitTest оба приёмника выводят начало, три этапа и `end (0)`. Числа после `indices` — исходные индексы. Последний порядок `1 3 0 2` даёт значения `1 2 3 4`. В демонстрации точкой отмечена служебная позиция. Замеры без вывода событий сохраняются в `build/lab3/linux-arm64/benchmark.csv`.
 
 ## Источники шаблонов
 
-| Часть | Основа и адаптация |
-|---|---|
-| Фабрика и экземпляр компонента | Каркас проекта `COM` из учебного Eco Wizard 0.2.2. Экземпляр сохраняет интерфейс сортировки, агрегирование и [композицию второй работы](../lab2/Eco.Lab1/SourceFiles/CEcoLab1.c). |
-| Точка подключения, перечислители и приёмник | Шаблоны `CROOTConnectionPoint`, `CROOTEnumConnectionPoints`, `CROOTEnumConnections` и `CROOTSink`. Для сравнения использован заполненный [пример Eco.Lab1](https://github.com/Zzzpize/EcoLab1/tree/a280d359dc680a1a0664a7ae9737054a3c1cbd49/Eco.Lab1). Точка запрашивает `CID_EcoList1` у шины. Перечислитель копирует текущие подписки в отдельный `IEcoList1` по шаблону Wizard. Каждый вызов `Fire_…` получает новый перечислитель. Снятие подписки изменяет рассылку со следующего события. |
-| События и визуализация | Контракт и места вызовов заданы для битонной сети. Приёмник показывает индексы после каждого этапа. Один и тот же приёмник может подписаться на несколько экземпляров. |
+В Eco Wizard выбраны проект COM на C, точки подключения и UnitTest. Использованы шаблоны `CROOT`, `CROOTFactory`, `CROOTConnectionPoint`, `CROOTEnumConnectionPoints`, `CROOTEnumConnections` и `CROOTSink`. Для сравнения использован [пример Eco.Lab1](https://github.com/Zzzpize/EcoLab1/tree/a280d359dc680a1a0664a7ae9737054a3c1cbd49/Eco.Lab1).
 
 Шаблоны точек подключения и приёмников — Copyright (c) 2016 Vladimir Bashev. Шаблоны перечислителей — Copyright (c) 2018 Vladimir Bashev. All rights reserved.

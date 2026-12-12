@@ -4,7 +4,7 @@
 #include "IEcoSortAndSearch.h"
 
 #ifndef __IID_IEcoLab1Events
-static const UGUID IID_IEcoLab1Events = {0x01, 0x10, {0xAE, 0xA8, 0xFF, 0xCC, 0x01, 0x30, 0x4B, 0x4C, 0x89, 0x06, 0xAD, 0x8C, 0xDC, 0x77, 0x79, 0xBE}};
+static const UGUID IID_IEcoLab1Events = {0x01, 0x10, {0x29, 0xEF, 0x9F, 0x5A, 0xD0, 0x22, 0x46, 0xCC, 0x95, 0x19, 0xC9, 0xBC, 0x68, 0x5A, 0x5F, 0xC9}};
 #endif
 
 #define ECO_SORT_PADDING_INDEX ((uint32_t)0xFFFFFFFFUL)
@@ -18,13 +18,10 @@ typedef struct IEcoLab1VTblEvents {
     uint32_t (ECOCALLMETHOD *Release)(IEcoLab1EventsPtr_t me);
 
     /* Callback arguments are borrowed until the callback returns. */
-    void (ECOCALLMETHOD *OnSortBegin)(IEcoLab1EventsPtr_t me,
-        IEcoSortAndSearch* source, size_t count);
-    void (ECOCALLMETHOD *OnSortStage)(IEcoLab1EventsPtr_t me,
-        IEcoSortAndSearch* source, uint32_t span, uint32_t stride,
+    int16_t (ECOCALLMETHOD *OnSortBegin)(IEcoLab1EventsPtr_t me, size_t count);
+    int16_t (ECOCALLMETHOD *OnSortStage)(IEcoLab1EventsPtr_t me, uint32_t span, uint32_t stride,
         const uint32_t* order, uint32_t count);
-    void (ECOCALLMETHOD *OnSortEnd)(IEcoLab1EventsPtr_t me,
-        IEcoSortAndSearch* source, int16_t status);
+    int16_t (ECOCALLMETHOD *OnSortEnd)(IEcoLab1EventsPtr_t me, int16_t status);
 } IEcoLab1VTblEvents, *IEcoLab1VTblEventsPtr_t;
 
 interface IEcoLab1Events {

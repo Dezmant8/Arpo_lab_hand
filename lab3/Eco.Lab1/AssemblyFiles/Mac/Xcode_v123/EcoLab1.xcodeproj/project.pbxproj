@@ -413,14 +413,8 @@
 					"$(ECO_FRAMEWORK)/Eco.InterfaceBus1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson05/Eco.CalculatorC/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson02/Eco.CalculatorA/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson03/Eco.CalculatorB/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson06/Eco.CalculatorD/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson07/Eco.CalculatorE/SharedFiles",
 				);
 				ARCHS = arm64;
-				ECO_EDUCATION = "$(SRCROOT)/../../../../../.eco/Eco.Education";
 				CODE_SIGNING_ALLOWED = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ECO_FRAMEWORK = "$(SRCROOT)/../../../../../.eco/Eco.Framework";
@@ -488,14 +482,8 @@
 					"$(ECO_FRAMEWORK)/Eco.InterfaceBus1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson05/Eco.CalculatorC/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson02/Eco.CalculatorA/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson03/Eco.CalculatorB/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson06/Eco.CalculatorD/SharedFiles",
-					"$(ECO_EDUCATION)/Eco.Pro.Training/001.InsideACOM/Lessons/Lesson07/Eco.CalculatorE/SharedFiles",
 				);
 				ARCHS = arm64;
-				ECO_EDUCATION = "$(SRCROOT)/../../../../../.eco/Eco.Education";
 				CODE_SIGNING_ALLOWED = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ECO_FRAMEWORK = "$(SRCROOT)/../../../../../.eco/Eco.Framework";

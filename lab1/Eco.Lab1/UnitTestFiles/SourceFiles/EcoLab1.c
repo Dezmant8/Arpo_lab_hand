@@ -31,7 +31,7 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* pIUnk)
 {
     IEcoSystem1* pISys = 0;
     IEcoInterfaceBus1* pIBus = 0;
-    IEcoSortAndSearch* pIEcoSortAndSearch = 0;
+    IEcoSortAndSearch* pIEcoLab1 = 0;
     int16_t result;
 
     if (pIUnk == 0) return ERR_ECO_POINTER;
@@ -42,11 +42,11 @@ int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* pIUnk)
     if (result != 0 || pIBus == 0) return result != 0 ? result : ERR_ECO_NOBUS;
 
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoLab1, 0,
-        &IID_IEcoSortAndSearch, (void**)&pIEcoSortAndSearch);
+        &IID_IEcoSortAndSearch, (void**)&pIEcoLab1);
     pIBus->pVTbl->Release(pIBus);
-    if (result != 0 || pIEcoSortAndSearch == 0) return result != 0 ? result : ERR_ECO_FAIL;
+    if (result != 0 || pIEcoLab1 == 0) return result != 0 ? result : ERR_ECO_FAIL;
 
-    result = test_sort(pIEcoSortAndSearch) && test_empty(pIEcoSortAndSearch) ? ERR_ECO_SUCCESS : ERR_ECO_FAIL;
-    pIEcoSortAndSearch->pVTbl->Release(pIEcoSortAndSearch);
+    result = test_sort(pIEcoLab1) && test_empty(pIEcoLab1) ? ERR_ECO_SUCCESS : ERR_ECO_FAIL;
+    pIEcoLab1->pVTbl->Release(pIEcoLab1);
     return result;
 }

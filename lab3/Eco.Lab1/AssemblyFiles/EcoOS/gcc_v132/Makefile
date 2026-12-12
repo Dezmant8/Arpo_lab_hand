@@ -115,11 +115,6 @@ OUT_DIR = ..$(SLASH)..$(SLASH)..$(SLASH)BuildFiles$(SLASH)$(PLATFORM)$(SLASH)$(A
 # --- Compilation Flags ---
 # Includes
 INC = -I "$(ECO_FRAMEWORK)$(SLASH)Eco.List1$(SLASH)SharedFiles" \
--I "$(ECO_EDUCATION)$(SLASH)Eco.Pro.Training$(SLASH)001.InsideACOM$(SLASH)Lessons$(SLASH)Lesson05$(SLASH)Eco.CalculatorC$(SLASH)SharedFiles" \
--I "$(ECO_EDUCATION)$(SLASH)Eco.Pro.Training$(SLASH)001.InsideACOM$(SLASH)Lessons$(SLASH)Lesson02$(SLASH)Eco.CalculatorA$(SLASH)SharedFiles" \
--I "$(ECO_EDUCATION)$(SLASH)Eco.Pro.Training$(SLASH)001.InsideACOM$(SLASH)Lessons$(SLASH)Lesson03$(SLASH)Eco.CalculatorB$(SLASH)SharedFiles" \
--I "$(ECO_EDUCATION)$(SLASH)Eco.Pro.Training$(SLASH)001.InsideACOM$(SLASH)Lessons$(SLASH)Lesson06$(SLASH)Eco.CalculatorD$(SLASH)SharedFiles" \
--I "$(ECO_EDUCATION)$(SLASH)Eco.Pro.Training$(SLASH)001.InsideACOM$(SLASH)Lessons$(SLASH)Lesson07$(SLASH)Eco.CalculatorE$(SLASH)SharedFiles" \
 -I "$(ECO_FRAMEWORK)$(SLASH)Eco.Core1$(SLASH)SharedFiles" \
 -I "$(ECO_FRAMEWORK)$(SLASH)Eco.InterfaceBus1$(SLASH)SharedFiles" \
 -I "$(ECO_FRAMEWORK)$(SLASH)Eco.MemoryManager1$(SLASH)SharedFiles" \

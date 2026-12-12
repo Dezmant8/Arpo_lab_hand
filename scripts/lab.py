@@ -145,7 +145,7 @@ def combinations():
 LIST_DYLIB = "53884AFC93C448ECAA929C8D3A562281.dylib"
 
 
-def run_lab3_linux(command, education):
+def run_lab3_linux(command):
     sdk = ROOT / ".eco/marketplace_cache"
     if not (sdk / "Eco.List1/BuildFiles/Linux/arm64-v8a/DynamicRelease" /
             Path(LIST_DYLIB).with_suffix(".so")).is_file():
@@ -158,7 +158,7 @@ def run_lab3_linux(command, education):
     run(["docker", "run", "--rm", "--platform", "linux/arm64", "--network", "none",
          "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
          "-v", f"{ROOT}:/lab:ro", "-v", f"{sdk}:/sdk:ro",
-         "-v", f"{education.resolve()}:/education:ro", "-v", f"{output}:/out",
+         "-v", f"{output}:/out",
          "gcc:14-bookworm", "sh", "/lab/scripts/lab3-linux.sh", command])
     if command == "benchmark":
         print(output / "benchmark.csv")
@@ -169,7 +169,7 @@ def build(lab, args, framework):
     if not list_library.is_file():
         list_library = ROOT / ".eco/components" / LIST_DYLIB
     if lab == 3 and args.command != "build" and not list_library.is_file():
-        run_lab3_linux(args.command, args.education)
+        run_lab3_linux(args.command)
         return
     output = ROOT / "build" / f"lab{lab}" / ("dynamic-" + args.command)
     output.mkdir(parents=True, exist_ok=True)
@@ -186,7 +186,7 @@ def build(lab, args, framework):
         flags.append("-I" + str(project / "SharedFiles"))
     if lab == 3:
         flags.append("-I" + str(LAB3_PROJECT / "UnitTestFiles/HeaderFiles"))
-    if lab in (2, 3):
+    if lab == 2:
         education = args.education.resolve()
         for letter in "CABDE":
             shared = lesson_directory(education, letter) / "SharedFiles"

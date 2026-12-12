@@ -8,8 +8,6 @@
 #include "IEcoLab1Events.h"
 #include "CEcoLab1EnumConnectionPoints.h"
 #include "SortState.h"
-#include "IEcoCalculatorX.h"
-#include "IEcoCalculatorY.h"
 
 #include "CEcoLab1ConnectionPoint.h"
 
@@ -17,9 +15,6 @@ typedef struct CEcoLab1_1F6192CF* CEcoLab1_1F6192CFPtr_t;
 
 typedef struct CEcoLab1_1F6192CF {
     IEcoSortAndSearchVTbl* m_pVTblIEcoSortAndSearch;
-    IEcoUnknownVTbl* m_pVTblINondelegatingUnk;
-    IEcoCalculatorXVTbl* m_pVTblIX;
-    IEcoCalculatorYVTbl* m_pVTblIY;
     IEcoConnectionPointContainerVTbl* m_pVTblICPC;
     int16_t (ECOCALLMETHOD *Fire_OnSortBegin)(CEcoLab1_1F6192CFPtr_t, size_t);
     int16_t (ECOCALLMETHOD *Fire_OnSortStage)(CEcoLab1_1F6192CFPtr_t, uint32_t, uint32_t,
@@ -31,11 +26,8 @@ typedef struct CEcoLab1_1F6192CF {
     uint32_t m_cRef;
     IEcoMemoryAllocator1* m_pIMem;
     IEcoSystem1* m_pISys;
-    IEcoUnknown* m_pIUnkOuter;
     CEcoLab1_1F6192CFConnectionPoint* m_pISinkCP;
-    IEcoCalculatorX* m_pIX;
-    IEcoCalculatorY* m_pIY;
-    IEcoUnknown* m_pIUnkInner;
+    IEcoUnknownVTbl* m_pVTblINondelegatingUnk;
     SortState state;
     int sorting;
 } CEcoLab1_1F6192CF;
