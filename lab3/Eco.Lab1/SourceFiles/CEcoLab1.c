@@ -173,21 +173,22 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoConnectionPointContainer_Enum
     return ERR_ECO_SUCCESS;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortBegin(CEcoLab1_1F6192CF* pCMe, size_t count)
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortBegin(struct CEcoLab1_1F6192CF* me, size_t count)
 {
+    CEcoLab1_1F6192CF* pCMe = (CEcoLab1_1F6192CF*)me;
     int16_t result = ERR_ECO_SUCCESS;
     IEcoEnumConnections* pEnum = 0;
     IEcoLab1Events* pIEvents = 0;
     EcoConnectionData cd;
 
-    if (pCMe == 0) {
+    if (me == 0 ) {
         return ERR_ECO_POINTER;
     }
     if (pCMe->m_pISinkCP != 0) {
         result = ((IEcoConnectionPoint*)pCMe->m_pISinkCP)->pVTbl->EnumConnections((IEcoConnectionPoint*)pCMe->m_pISinkCP, &pEnum);
         if ( (result == 0) && (pEnum != 0) ) {
             while ((result = pEnum->pVTbl->Next(pEnum, 1, &cd, 0)) == 0) {
-                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (voidptr_t*)&pIEvents);
+                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (void**)&pIEvents);
                 if ( (result == 0) && (pIEvents != 0) ) {
                     result = pIEvents->pVTbl->OnSortBegin(pIEvents, count);
                     pIEvents->pVTbl->Release(pIEvents);
@@ -205,22 +206,23 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortBegin(C
     return result;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortStage(CEcoLab1_1F6192CF* pCMe, uint32_t span, uint32_t stride,
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortStage(struct CEcoLab1_1F6192CF* me, uint32_t span, uint32_t stride,
     const uint32_t* order, uint32_t count)
 {
+    CEcoLab1_1F6192CF* pCMe = (CEcoLab1_1F6192CF*)me;
     int16_t result = ERR_ECO_SUCCESS;
     IEcoEnumConnections* pEnum = 0;
     IEcoLab1Events* pIEvents = 0;
     EcoConnectionData cd;
 
-    if (pCMe == 0) {
+    if (me == 0 ) {
         return ERR_ECO_POINTER;
     }
     if (pCMe->m_pISinkCP != 0) {
         result = ((IEcoConnectionPoint*)pCMe->m_pISinkCP)->pVTbl->EnumConnections((IEcoConnectionPoint*)pCMe->m_pISinkCP, &pEnum);
         if ( (result == 0) && (pEnum != 0) ) {
             while ((result = pEnum->pVTbl->Next(pEnum, 1, &cd, 0)) == 0) {
-                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (voidptr_t*)&pIEvents);
+                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (void**)&pIEvents);
                 if ( (result == 0) && (pIEvents != 0) ) {
                     result = pIEvents->pVTbl->OnSortStage(pIEvents, span, stride, order, count);
                     pIEvents->pVTbl->Release(pIEvents);
@@ -238,21 +240,22 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortStage(C
     return result;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortEnd(CEcoLab1_1F6192CF* pCMe, int16_t status)
+static int16_t ECOCALLMETHOD CEcoLab1_1F6192CF_IEcoLab1Events_Fire_OnSortEnd(struct CEcoLab1_1F6192CF* me, int16_t status)
 {
+    CEcoLab1_1F6192CF* pCMe = (CEcoLab1_1F6192CF*)me;
     int16_t result = ERR_ECO_SUCCESS;
     IEcoEnumConnections* pEnum = 0;
     IEcoLab1Events* pIEvents = 0;
     EcoConnectionData cd;
 
-    if (pCMe == 0) {
+    if (me == 0 ) {
         return ERR_ECO_POINTER;
     }
     if (pCMe->m_pISinkCP != 0) {
         result = ((IEcoConnectionPoint*)pCMe->m_pISinkCP)->pVTbl->EnumConnections((IEcoConnectionPoint*)pCMe->m_pISinkCP, &pEnum);
         if ( (result == 0) && (pEnum != 0) ) {
             while ((result = pEnum->pVTbl->Next(pEnum, 1, &cd, 0)) == 0) {
-                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (voidptr_t*)&pIEvents);
+                result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (void**)&pIEvents);
                 if ( (result == 0) && (pIEvents != 0) ) {
                     result = pIEvents->pVTbl->OnSortEnd(pIEvents, status);
                     pIEvents->pVTbl->Release(pIEvents);

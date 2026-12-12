@@ -11,7 +11,6 @@ typedef struct CEcoLab1_1F6192CFEnumConnections* CEcoLab1_1F6192CFEnumConnection
 typedef struct CEcoLab1_1F6192CFEnumConnections {
 
     IEcoEnumConnectionsVTbl* m_pVTblIEC;
-    IEcoUnknown identity;
 
     int16_t (ECOCALLMETHOD *Init)(CEcoLab1_1F6192CFEnumConnectionsPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem, IEcoList1* pIList);
     int16_t (ECOCALLMETHOD *Create)(CEcoLab1_1F6192CFEnumConnectionsPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem);
@@ -22,7 +21,7 @@ typedef struct CEcoLab1_1F6192CFEnumConnections {
     uint32_t m_cIndex;
     IEcoMemoryAllocator1* m_pIMem;
     IEcoSystem1* m_pISys;
-
+    IEcoUnknown identity;
 } CEcoLab1_1F6192CFEnumConnections;
 
 extern const CEcoLab1_1F6192CFEnumConnections g_xCEcoLab1_1F6192CFEnumConnections;

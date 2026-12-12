@@ -12,7 +12,6 @@ typedef struct CEcoLab1_1F6192CFConnectionPoint* CEcoLab1_1F6192CFConnectionPoin
 typedef struct CEcoLab1_1F6192CFConnectionPoint {
 
     IEcoConnectionPointVTbl* m_pVTblICP;
-    IEcoUnknown identity;
 
     int16_t (ECOCALLMETHOD *Init)(CEcoLab1_1F6192CFConnectionPointPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem, IEcoConnectionPointContainer* pICPC, const UGUID* riid);
     int16_t (ECOCALLMETHOD *Create)(CEcoLab1_1F6192CFConnectionPointPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem);
@@ -24,7 +23,7 @@ typedef struct CEcoLab1_1F6192CFConnectionPoint {
     IEcoList1* m_pSinkList;
     IEcoMemoryAllocator1* m_pIMem;
     IEcoSystem1* m_pISys;
-
+    IEcoUnknown identity;
 } CEcoLab1_1F6192CFConnectionPoint;
 
 extern const CEcoLab1_1F6192CFConnectionPoint g_xCEcoLab1_1F6192CFConnectionPoint;

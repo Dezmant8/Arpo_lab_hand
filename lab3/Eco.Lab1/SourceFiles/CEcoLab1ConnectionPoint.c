@@ -253,9 +253,9 @@ IEcoConnectionPointVTbl g_x0000000300000000C000000000000046VTblCP_1F6192CF = {
 
 const CEcoLab1_1F6192CFConnectionPoint g_xCEcoLab1_1F6192CFConnectionPoint = {
     &g_x0000000300000000C000000000000046VTblCP_1F6192CF,
-    {&unknown_table},
     initCEcoLab1_1F6192CFConnectionPoint,
     createCEcoLab1_1F6192CFConnectionPoint,
     deleteCEcoLab1_1F6192CFConnectionPoint,
-    0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0,
+    {&unknown_table}
 };

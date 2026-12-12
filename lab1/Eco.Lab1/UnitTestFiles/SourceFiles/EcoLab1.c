@@ -29,24 +29,29 @@ static int test_empty(IEcoSortAndSearch* sort)
 
 int16_t ECOCALLMETHOD EcoMain(IEcoUnknown* pIUnk)
 {
+    int16_t result = -1;
     IEcoSystem1* pISys = 0;
     IEcoInterfaceBus1* pIBus = 0;
     IEcoSortAndSearch* pIEcoLab1 = 0;
-    int16_t result;
 
     if (pIUnk == 0) return ERR_ECO_POINTER;
     result = pIUnk->pVTbl->QueryInterface(pIUnk, &GID_IEcoSystem, (void**)&pISys);
-    if (result != 0 || pISys == 0) return result != 0 ? result : ERR_ECO_NOSYSTEM;
+    if (result == 0 && pISys == 0) result = ERR_ECO_NOSYSTEM;
+    if (result != 0) goto Release;
     result = pISys->pVTbl->QueryInterface(pISys, &IID_IEcoInterfaceBus1, (void**)&pIBus);
-    pISys->pVTbl->Release(pISys);
-    if (result != 0 || pIBus == 0) return result != 0 ? result : ERR_ECO_NOBUS;
+    if (result == 0 && pIBus == 0) result = ERR_ECO_NOBUS;
+    if (result != 0) goto Release;
 
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoLab1, 0,
         &IID_IEcoSortAndSearch, (void**)&pIEcoLab1);
-    pIBus->pVTbl->Release(pIBus);
-    if (result != 0 || pIEcoLab1 == 0) return result != 0 ? result : ERR_ECO_FAIL;
+    if (result == 0 && pIEcoLab1 == 0) result = ERR_ECO_FAIL;
+    if (result != 0) goto Release;
 
     result = test_sort(pIEcoLab1) && test_empty(pIEcoLab1) ? ERR_ECO_SUCCESS : ERR_ECO_FAIL;
-    pIEcoLab1->pVTbl->Release(pIEcoLab1);
+
+Release:
+    if (pIBus != 0) pIBus->pVTbl->Release(pIBus);
+    if (pIEcoLab1 != 0) pIEcoLab1->pVTbl->Release(pIEcoLab1);
+    if (pISys != 0) pISys->pVTbl->Release(pISys);
     return result;
 }

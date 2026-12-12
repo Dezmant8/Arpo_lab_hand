@@ -75,7 +75,7 @@ static int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortBegin(IEcoLab1Events* me, size_t
 
     if (me == 0) return ERR_ECO_POINTER;
     pCMe->m_iStep = 0;
-    printf("Sink %lu begin (%lu elements)\n", (unsigned long)pCMe->m_cCookie, (unsigned long)count);
+    printf("Sink %p begin (%lu elements)\n", (void*)pCMe, (unsigned long)count);
     return ERR_ECO_SUCCESS;
 }
 
@@ -87,8 +87,8 @@ static int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortStage(IEcoLab1Events* me,
 
     if (me == 0 || order == 0) return ERR_ECO_POINTER;
     ++pCMe->m_iStep;
-    printf("Sink %lu step %lu (span=%lu, stride=%lu) indices:",
-        (unsigned long)pCMe->m_cCookie, (unsigned long)pCMe->m_iStep,
+    printf("Sink %p step %lu (span=%lu, stride=%lu) indices:",
+        (void*)pCMe, (unsigned long)pCMe->m_iStep,
         (unsigned long)span, (unsigned long)stride);
     for (index = 0; index < count; ++index) {
         if (order[index] == ECO_SORT_PADDING_INDEX) printf(" .");
@@ -103,7 +103,7 @@ static int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortEnd(IEcoLab1Events* me, int16_t 
     CEcoLab1Sink* pCMe = (CEcoLab1Sink*)me;
 
     if (me == 0) return ERR_ECO_POINTER;
-    printf("Sink %lu end (%d)\n", (unsigned long)pCMe->m_cCookie, (int)status);
+    printf("Sink %p end (%d)\n", (void*)pCMe, (int)status);
     return ERR_ECO_SUCCESS;
 }
 

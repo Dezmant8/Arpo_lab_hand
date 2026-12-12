@@ -50,14 +50,14 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFFactory_Init( struct IEcoComponent
 }
 
 static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFFactory_Alloc( struct IEcoComponentFactory* me,  struct IEcoUnknown *pISystem,  struct IEcoUnknown *pIUnknownOuter, const UGUID* riid, void** ppv) {
+    IEcoUnknown* pIUnk = 0;
+    int16_t result = ERR_ECO_POINTER;
     IEcoSystem1* pISys = 0;
     IEcoInterfaceBus1* pIBus = 0;
     IEcoInterfaceBus1MemExt* pIMemExt = 0;
     IEcoMemoryAllocator1* pIMem = 0;
+    CEcoLab1_1F6192CF* pCObj = 0;
     const UGUID* rcid = &CID_EcoMemoryManager1;
-    CEcoLab1_1F6192CF* pCObj;
-    IEcoUnknown* pIUnk;
-    int16_t result;
 
     if (ppv == 0) return ERR_ECO_POINTER;
     *ppv = 0;
@@ -176,11 +176,11 @@ IEcoComponentFactoryVTbl g_x7DCE6311C35A5497A9FCE0931F6192CFFactoryVTbl = {
 
 CEcoLab1_1F6192CFFactory g_x7DCE6311C35A5497A9FCE0931F6192CFFactory = {
     &g_x7DCE6311C35A5497A9FCE0931F6192CFFactoryVTbl,
-    {&unknown_table},
     0,
-    "Eco.Lab1",
-    "1.0.0",
-    "ARPO"
+    "EcoLab1\0",
+    "1.0.0.0\0",
+    "\0",
+    {&unknown_table}
 };
 
 #ifdef ECO_DLL

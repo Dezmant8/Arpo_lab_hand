@@ -185,9 +185,9 @@ IEcoEnumConnectionPointsVTbl g_x0000000400000000C000000000000046VTblECP_1F6192CF
 
 const CEcoLab1_1F6192CFEnumConnectionPoints g_xCEcoLab1_1F6192CFEnumConnectionPoints = {
     &g_x0000000400000000C000000000000046VTblECP_1F6192CF,
-    {&unknown_table},
     initCEcoLab1_1F6192CFEnumConnectionPoints,
     createCEcoLab1_1F6192CFEnumConnectionPoints,
     deleteCEcoLab1_1F6192CFEnumConnectionPoints,
-    1, 0, 0, 0, 0
+    0, 0, 0, 1, 0,
+    {&unknown_table}
 };

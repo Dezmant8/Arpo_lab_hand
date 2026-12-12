@@ -16,10 +16,10 @@ typedef struct CEcoLab1_1F6192CF* CEcoLab1_1F6192CFPtr_t;
 typedef struct CEcoLab1_1F6192CF {
     IEcoSortAndSearchVTbl* m_pVTblIEcoSortAndSearch;
     IEcoConnectionPointContainerVTbl* m_pVTblICPC;
-    int16_t (ECOCALLMETHOD *Fire_OnSortBegin)(CEcoLab1_1F6192CFPtr_t, size_t);
-    int16_t (ECOCALLMETHOD *Fire_OnSortStage)(CEcoLab1_1F6192CFPtr_t, uint32_t, uint32_t,
-        const uint32_t*, uint32_t);
-    int16_t (ECOCALLMETHOD *Fire_OnSortEnd)(CEcoLab1_1F6192CFPtr_t, int16_t);
+    int16_t (ECOCALLMETHOD *Fire_OnSortBegin)(struct CEcoLab1_1F6192CF* me, size_t count);
+    int16_t (ECOCALLMETHOD *Fire_OnSortStage)(struct CEcoLab1_1F6192CF* me, uint32_t span, uint32_t stride,
+        const uint32_t* order, uint32_t count);
+    int16_t (ECOCALLMETHOD *Fire_OnSortEnd)(struct CEcoLab1_1F6192CF* me, int16_t status);
     int16_t (ECOCALLMETHOD *Init)(CEcoLab1_1F6192CFPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem);
     int16_t (ECOCALLMETHOD *Create)(CEcoLab1_1F6192CFPtr_t pCMe, IEcoUnknownPtr_t pIUnkSystem, IEcoUnknownPtr_t pIUnkOuter);
     void (ECOCALLMETHOD *Delete)(CEcoLab1_1F6192CFPtr_t pCMe);

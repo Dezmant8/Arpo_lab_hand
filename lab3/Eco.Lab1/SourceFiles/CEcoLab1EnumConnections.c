@@ -71,8 +71,9 @@ static int16_t ECOCALLMETHOD CEcoLab1_1F6192CFEnumConnections_Next(IEcoEnumConne
     }
     while (pCMe->m_cIndex < pCMe->m_pSinkList->pVTbl->Count(pCMe->m_pSinkList) && count < cConnections) {
         pCD = (EcoConnectionData*)pCMe->m_pSinkList->pVTbl->Item(pCMe->m_pSinkList, pCMe->m_cIndex);
-        rgcd[count] = *pCD;
         pCD->pUnk->pVTbl->AddRef(pCD->pUnk);
+        rgcd[count].pUnk = pCD->pUnk;
+        rgcd[count].cCookie = pCD->cCookie;
         count++;
         pCMe->m_cIndex++;
     }
@@ -208,9 +209,9 @@ IEcoEnumConnectionsVTbl g_x0000000200000000C000000000000046VTblECP_1F6192CF = {
 
 const CEcoLab1_1F6192CFEnumConnections g_xCEcoLab1_1F6192CFEnumConnections = {
     &g_x0000000200000000C000000000000046VTblECP_1F6192CF,
-    {&unknown_table},
     initCEcoLab1_1F6192CFEnumConnections,
     createCEcoLab1_1F6192CFEnumConnections,
     deleteCEcoLab1_1F6192CFEnumConnections,
-    1, 0, 0, 0, 0
+    1, 0, 0, 0, 0,
+    {&unknown_table}
 };

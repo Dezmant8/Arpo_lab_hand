@@ -6,13 +6,13 @@
 
 | Файл | Назначение |
 |---|---|
-| [EcoLab1.c](Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c) | Клиент запрашивает один сортировщик через шину, подключает два приёмника и сортирует массив `[3, 1, 4, 2]`. Проверяет результат и три шага у каждого приёмника. |
-| [CEcoLab1Sink.c](Eco.Lab1/UnitTestFiles/SourceFiles/CEcoLab1Sink.c) | Приёмник находит точку через контейнер, сохраняет номер подписки в `m_cCookie` и передаёт его в `Unadvise`. |
+| [EcoLab1.c](Eco.Lab1/UnitTestFiles/SourceFiles/EcoLab1.c) | Клиент запрашивает один сортировщик через шину, находит точку подключения через `IEcoConnectionPointContainer` и подписывает два приёмника через `Advise`. Проверяет сортировку `[3, 1, 4, 2]` и снимает обе подписки через `Unadvise`. |
+| [CEcoLab1Sink.c](Eco.Lab1/UnitTestFiles/SourceFiles/CEcoLab1Sink.c) | Приёмник выводит начало, этапы и завершение сортировки. Адрес после `Sink` позволяет различить два экземпляра. Номера подписок в UnitTest хранит клиент в `cAdvise`. |
 | [IEcoLab1Events.h](Eco.Lab1/SharedFiles/IEcoLab1Events.h) и [CEcoLab1.c](Eco.Lab1/SourceFiles/CEcoLab1.c) | События `OnSortBegin`, `OnSortStage` и `OnSortEnd`. Начало и завершение вызываются в `Sort`. |
 | [BitonicSort.c](Eco.Lab1/SourceFiles/BitonicSort.c) | В `run_network` после завершения всех сравнений этапа вызывается `Fire_OnSortStage`. |
 | [Точка подключения](Eco.Lab1/SourceFiles/CEcoLab1ConnectionPoint.c), [перечислитель точек](Eco.Lab1/SourceFiles/CEcoLab1EnumConnectionPoints.c), [перечислитель подписок](Eco.Lab1/SourceFiles/CEcoLab1EnumConnections.c) | Создание и снятие подписок, перечисление текущих подключений. |
 | [Фабрика](Eco.Lab1/SourceFiles/CEcoLab1Factory.c) и [структура экземпляра](Eco.Lab1/HeaderFiles/CEcoLab1.h) | Копирование прототипа, вызовы `Create`, `Init` и запрос интерфейса по IID. |
-| [Demo.c](Demo.c) | Сортировка на четырёх потоках. Сначала оба приёмника видят шесть этапов. После отключения первого только второй видит следующую сортировку из трёх этапов. |
+| [Demo.c](Demo.c) | Проверка количества событий на четырёх потоках. Оба приёмника получают шесть этапов, после отключения первого только второй получает следующие три. Здесь используются методы `Advise` и `Unadvise` самого приёмника. |
 
 ## Запуск
 
